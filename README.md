@@ -3,7 +3,7 @@
 > **Gelar Karya OBE – Program Studi Informatika**  
 > Fakultas Teknik dan Ilmu Komputer (FTIK) · Universitas Pancasakti Tegal · 2026
 
-🔗 **Link Demo Website (Vercel):** `[Ganti dengan URL Vercel Anda, misal: https://platform-literasi-digital-obe.vercel.app]`
+🔗 **Link Website (Vercel):** `[Ganti dengan URL Vercel Anda, misal: https://platform-literasi-digital-obe.vercel.app]`
 
 ---
 
