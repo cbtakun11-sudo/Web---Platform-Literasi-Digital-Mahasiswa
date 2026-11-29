@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Platform Literasi Digital Mahasiswa",
+  "short_name": "LitDigital",
+  "description": "Platform edukasi literasi digital mahasiswa — Gelar Karya OBE Informatika FTIK UPS Tegal 2026: artikel anti-hoaks, kamus istilah, etika digital Pancasila, dan kuis interaktif.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1D4ED8",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
