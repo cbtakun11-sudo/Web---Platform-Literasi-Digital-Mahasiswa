@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// ============================================================================
+// Firestore Security Rules — Platform Literasi Digital Mahasiswa
+// ============================================================================
+// Salin isi file ini ke Firebase Console -> Firestore Database -> Rules -> Publish
+//
+// Hak Akses:
+// 1. Publik (tanpa login):
+//    - Boleh Membaca (read) papan skor leaderboard_10, leaderboard_15, leaderboard_20
+//    - Boleh Menambah (create) skor baru atau Memperbarui (update) HANYA jika
+//      skor/waktu lebih baik (rankScore meningkat) dan seluruh field valid
+// 2. Admin (wajib login Google terverifikasi):
+//    - Satu-satunya yang boleh Menghapus / Mereset (delete) data papan skor
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidDocId(docId) {
+      return docId is string
+        && docId.size() >= 2
+        && docId.size() <= 64
+        && docId.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // Ganti email di bawah sesuai akun Google Admin kamu, atau tambahkan dokumen
+    // admins/{uid} dengan field { role: "admin" } di Firestore Console.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'cbtakun11@gmail.com'
+          || (
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+          )
+        );
+    }
+
+    function isValidLeaderboardEntry(expectedMode) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'deviceId',
+          'playerName',
+          'score',
+          'totalQuestions',
+          'percentage',
+          'durationSeconds',
+          'rankScore',
+          'mode',
+          'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceId',
+          'playerName',
+          'score',
+          'totalQuestions',
+          'percentage',
+          'durationSeconds',
+          'rankScore',
+          'mode',
+          'completedAt'
+        ])
+        && data.deviceId is string
+        && data.deviceId.size() >= 2
+        && data.deviceId.size() <= 64
+        && data.playerName is string
+        && data.playerName.size() >= 2
+        && data.playerName.size() <= 40
+        && data.mode is int
+        && data.mode == expectedMode
+        && data.totalQuestions is int
+        && data.totalQuestions == expectedMode
+        && data.score is int
+        && data.score >= 0
+        && data.score <= expectedMode
+        && data.percentage is int
+        && data.percentage >= 0
+        && data.percentage <= 100
+        && data.durationSeconds is int
+        && data.durationSeconds >= 1
+        && data.durationSeconds <= 7200
+        && data.rankScore is int
+        && data.rankScore == (data.score * 100000 - data.durationSeconds)
+        && data.completedAt is string
+        && data.completedAt.size() >= 10
+        && data.completedAt.size() <= 40;
+    }
+
+    function isStrictlyBetterUpdate() {
+      return request.resource.data.deviceId == resource.data.deviceId
+        && request.resource.data.mode == resource.data.mode
+        && request.resource.data.rankScore > resource.data.rankScore;
+    }
+
+    match /leaderboard_10/{entryId} {
+      allow read: if true;
+      allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(10);
+      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(10) && isStrictlyBetterUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /leaderboard_15/{entryId} {
+      allow read: if true;
+      allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(15);
+      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(15) && isStrictlyBetterUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /leaderboard_20/{entryId} {
+      allow read: if true;
+      allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(20);
+      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(20) && isStrictlyBetterUpdate();
+      allow delete: if isAdmin();
+    }
+
+    // Koleksi admin hanya dapat dibaca pemilik UID sendiri dan dikelola dari Firebase Console
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Tolak seluruh akses lain secara default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

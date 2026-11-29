@@ -221,56 +221,56 @@ export default function ArticlesView({
             >
               <section
                 aria-label={t.articles.tabArticles}
-                className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+                className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 lg:gap-6"
               >
                 {articles.map((article, index) => (
                   <article
                     key={article.id}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
+                    className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
                   >
                     <IllustratedFrame
                       src={article.imageSrc}
                       alt={article.imageAlt}
-                      aspectClass="h-36 sm:h-40"
+                      aspectClass="h-24 sm:h-36 lg:h-40"
                       fallbackLabel={article.title}
                       className="border-b border-slate-100 dark:border-slate-800"
-                      imgClassName="object-contain p-3"
+                      imgClassName="object-contain p-2 sm:p-3"
                     />
 
-                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                      <div>
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <div className="flex flex-1 flex-col justify-between p-3 sm:p-5 lg:p-6">
+                      <div className="min-w-0">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:gap-x-1.5 sm:text-xs">
                           <span className="truncate font-semibold text-blue-700 dark:text-blue-400">
                             {article.category}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="shrink-0 tabular-nums">
-                            {t.articleDetail.readTime(article.readMinutes)}
+                            {t.articles.readMinutes(article.readMinutes)}
                           </span>
                         </div>
 
-                        <h2 className="mt-3 text-xl font-bold leading-snug text-slate-900 dark:text-white">
-                          <span className="mr-1.5 text-blue-700 tabular-nums dark:text-blue-400">
+                        <h2 className="mt-2 text-sm font-bold leading-snug text-slate-900 dark:text-white sm:mt-3 sm:text-lg lg:text-xl">
+                          <span className="mr-1 text-blue-700 tabular-nums dark:text-blue-400 sm:mr-1.5">
                             {String(index + 1).padStart(2, '0')}.
                           </span>
                           {article.title}
                         </h2>
 
-                        <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:text-sm lg:text-base">
                           {article.summary}
                         </p>
                       </div>
 
-                      <div className="mt-6 pt-2">
+                      <div className="mt-3.5 pt-1 sm:mt-6 sm:pt-2">
                         <button
                           type="button"
                           onClick={() => onOpenArticle(article.id)}
                           aria-label={`${t.articles.readArticleBtn}: ${article.title}`}
-                          className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-blue-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-blue-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 sm:min-h-[48px] sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
                         >
-                          <span>{t.articles.readArticleBtn}</span>
+                          <span className="truncate">{t.articles.readArticleBtn}</span>
                           <ArrowRight
-                            className="h-4 w-4 shrink-0"
+                            className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                             aria-hidden="true"
                           />
                         </button>
@@ -360,7 +360,7 @@ export default function ArticlesView({
               ) : (
                 <section
                   aria-label={t.articles.tabGlossary}
-                  className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+                  className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 lg:gap-6"
                 >
                   {filteredTerms.map((item) => {
                     const originalNumber =
@@ -368,31 +368,31 @@ export default function ArticlesView({
                     return (
                       <article
                         key={item.id}
-                        className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800 sm:p-6"
+                        className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3 transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800 sm:p-5 lg:p-6"
                       >
-                        <div>
-                          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <div className="min-w-0">
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:gap-x-1.5 sm:text-xs">
                             <span className="truncate font-semibold text-blue-700 dark:text-blue-400">
                               {item.category}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span className="shrink-0 tabular-nums">
-                              {t.glossaryDetail.readTime(item.readMinutes)}
+                              {t.articles.readMinutes(item.readMinutes)}
                             </span>
                           </div>
 
-                          <h2 className="mt-3 text-xl font-bold leading-snug text-slate-900 dark:text-white">
-                            <span className="mr-1.5 text-blue-700 tabular-nums dark:text-blue-400">
+                          <h2 className="mt-2 text-sm font-bold leading-snug text-slate-900 dark:text-white sm:mt-3 sm:text-lg lg:text-xl">
+                            <span className="mr-1 text-blue-700 tabular-nums dark:text-blue-400 sm:mr-1.5">
                               {String(originalNumber).padStart(2, '0')}.
                             </span>
                             {item.term}
                           </h2>
 
-                          <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:text-sm lg:text-base">
                             {item.definition}
                           </p>
 
-                          <p className="mt-4 text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                          <p className="mt-2.5 text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400 sm:mt-4 sm:text-xs">
                             {t.articles.termMetaSummary(
                               item.variants.length,
                               item.sources.length
@@ -400,16 +400,16 @@ export default function ArticlesView({
                           </p>
                         </div>
 
-                        <div className="mt-6 pt-2">
+                        <div className="mt-3.5 pt-1 sm:mt-6 sm:pt-2">
                           <button
                             type="button"
                             onClick={() => onOpenTerm(item.id)}
                             aria-label={`${t.articles.exploreTermBtn}: ${item.term}`}
-                            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-blue-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-blue-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 sm:min-h-[48px] sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
                           >
-                            <span>{t.articles.exploreTermBtn}</span>
+                            <span className="truncate">{t.articles.exploreTermBtn}</span>
                             <ArrowRight
-                              className="h-4 w-4 shrink-0"
+                              className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                               aria-hidden="true"
                             />
                           </button>

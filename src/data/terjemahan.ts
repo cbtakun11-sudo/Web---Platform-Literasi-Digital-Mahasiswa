@@ -25,9 +25,18 @@ export interface UiTranslations {
     languageLabel: string;
     langId: string;
     langEn: string;
+    adminSectionLabel: string;
+    adminLoginBtn: string;
+    adminLogoutBtn: string;
+    adminLoggingIn: string;
+    adminActiveBadge: string;
+    adminHint: string;
+    adminErrorNotConfigured: string;
+    adminErrorNotAuthorized: string;
+    adminErrorPopupClosed: string;
+    adminErrorNetwork: string;
   };
   onboarding: {
-    eyebrow: string;
     heading: string;
     description: string;
     nameLabel: string;
@@ -109,9 +118,12 @@ export interface UiTranslations {
     dutiesSubtitle: string;
   };
   quiz: {
-    eyebrow: string;
+    eyebrow: (mode: number) => string;
     heading: string;
     subtitle: string;
+    modeSelectLabel: string;
+    modeOptionLabel: (mode: number) => string;
+    modeOptionDesc: (mode: number) => string;
     statQuestions: string;
     statBestScore: string;
     statParticipants: string;
@@ -119,12 +131,17 @@ export interface UiTranslations {
     readyCardTitle: string;
     activePlayerLabel: string;
     lockedPlayerNote: string;
-    startButton: string;
+    startButton: (mode: number) => string;
+    leaderboardsEyebrow: string;
+    leaderboardsHeading: string;
+    leaderboardsSubtitle: string;
+    adminActiveNotice: string;
     questionCounter: (current: number, total: number) => string;
     progressLabel: (percent: number) => string;
     typeTrueFalse: string;
     typeMultipleChoice: string;
     savingNext: string;
+    savingScore: string;
     autoAdvanceHint: string;
     playerChipPrefix: string;
     resultEyebrow: string;
@@ -133,13 +150,14 @@ export interface UiTranslations {
     wrongLabel: string;
     newBestBadge: string;
     recordCreatedNote: string;
-    recordImprovedNote: (prev: number) => string;
-    recordNotImprovedNote: (best: number, total: number) => string;
+    recordImprovedNote: (prev: number, prevTime: string) => string;
+    recordNotImprovedNote: (best: number, total: number, bestTime: string) => string;
     finalScoreLabel: string;
     bestScoreLabel: string;
     bestScoreOwner: (name: string) => string;
     noRecordYet: string;
-    playAgainBtn: string;
+    playAgainBtn: (mode: number) => string;
+    backToLobbyBtn: string;
     reviewHeading: string;
     reviewSubtitle: string;
     badgeCorrect: string;
@@ -150,12 +168,18 @@ export interface UiTranslations {
   };
   leaderboard: {
     title: string;
+    titleForMode: (mode: number) => string;
     subtitle: string;
+    topTenTag: string;
+    cloudLabel: string;
+    localLabel: string;
+    loadingLabel: string;
     emptyTitle: string;
-    emptyDesc: string;
+    emptyDescMode: (mode: number) => string;
     youBadge: string;
     correctUnit: (score: number, total: number) => string;
     resetBtn: string;
+    resettingBtn: string;
     confirmResetLabel: string;
     confirmYes: string;
     confirmCancel: string;
@@ -205,9 +229,20 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       languageLabel: 'Bahasa',
       langId: 'Indonesia',
       langEn: 'English',
+      adminSectionLabel: 'Akses Admin',
+      adminLoginBtn: 'Login Admin (Google)',
+      adminLogoutBtn: 'Logout Admin',
+      adminLoggingIn: 'Memproses...',
+      adminActiveBadge: 'Admin Aktif',
+      adminHint: 'Khusus panitia untuk mereset papan skor.',
+      adminErrorNotConfigured:
+        'Firebase belum dikonfigurasi. Tambahkan VITE_FIREBASE_* di Environment Variables Vercel.',
+      adminErrorNotAuthorized:
+        'Akun Google ini tidak terdaftar sebagai Admin.',
+      adminErrorPopupClosed: 'Jendela login ditutup sebelum selesai.',
+      adminErrorNetwork: 'Gagal terhubung ke layanan login. Coba lagi.',
     },
     onboarding: {
-      eyebrow: 'Gelar Karya OBE · Informatika FTIK UPS Tegal',
       heading: 'Selamat Datang di Platform Literasi Digital',
       description:
         'Masukkan nama Anda satu kali untuk memulai. Nama ini tersimpan otomatis di perangkat ini dan akan digunakan untuk papan skor kuis.',
@@ -229,7 +264,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       aboutParagraphs: [
         'Platform Literasi Digital Mahasiswa dirancang sebagai ruang belajar mandiri yang ringkas, terpercaya, dan nyaman diakses di berbagai perangkat untuk membantu mahasiswa maupun masyarakat umum menghadapi derasnya arus informasi di era media sosial dan kecerdasan buatan (AI). Di tengah maraknya kabar hoaks, penipuan siber seperti phishing, kebocoran data pribadi, hingga perundungan daring, kemampuan menyaring informasi secara kritis menjadi keterampilan penting dalam kehidupan sehari-hari.',
         'Seluruh materi di dalam web ini disusun secara sistematis berdasarkan rujukan resmi dan sumber terpercaya. Kamu dapat mempelajari 10 artikel panduan anti-hoaks serta keamanan digital, menelusuri 10 kamus istilah penting lengkap beserta jenis modus dan contoh kasus nyatanya, hingga mendalami penerapan lima sila Pancasila beserta hak dan kewajiban warga negara di ruang digital.',
-        'Selain membaca materi, kamu juga bisa langsung melatih ketelitian melalui kuis interaktif berisi 20 soal acak dari bank 90 soal yang dilengkapi pembahasan lengkap serta papan skor (leaderboard). Web ini mendukung mode terang dan gelap, pilihan bahasa Indonesia maupun Inggris, serta dirancang agar berjalan lancar di HP, tablet, laptop, hingga PC.',
+        'Selain membaca materi, kamu juga bisa langsung melatih ketelitian melalui kuis interaktif dengan pilihan 10, 15, atau 20 soal acak dari bank 90 soal, dilengkapi pembahasan lengkap serta 3 papan skor (leaderboard) Top 10 yang dihitung dari jumlah jawaban benar terbanyak dan waktu pengerjaan tercepat. Web ini mendukung mode terang dan gelap, pilihan bahasa Indonesia maupun Inggris, serta stabil di HP, tablet, laptop, hingga PC.',
       ],
       featuresEyebrow: 'Empat Fitur Utama',
       featuresHeading: 'Empat Fitur Utama Literasi Digital',
@@ -247,8 +282,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       card3Action: 'Pelajari Etika',
       card4Title: 'Kuis Literasi Digital',
       card4Description:
-        'Jawab 20 soal acak yang diambil langsung dari artikel, kamus istilah, dan Etika Digital & Pancasila, lalu lihat pembahasan lengkap serta peringkatmu di leaderboard.',
-      card4Action: 'Mulai 20 Soal',
+        'Pilih tantangan 10, 15, atau 20 soal acak dari artikel, kamus istilah, dan Etika Pancasila, lalu adu akurasi dan kecepatanmu di 3 papan skor.',
+      card4Action: 'Mulai Kuis',
     },
     articles: {
       eyebrow: 'Artikel & Kamus',
@@ -257,7 +292,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
         'Bacaan terpercaya lengkap dengan tautan rujukan resmi dan kamus istilah digital yang bisa dicari langsung.',
       tabArticles: 'Artikel',
       tabGlossary: 'Kamus',
-      readMinutes: (mins) => `${mins} menit`,
+      readMinutes: (mins) => `${mins} mnt`,
       readArticleBtn: 'Baca Artikel',
       searchPlaceholder: 'Cari istilah (misalnya: phishing, doxing, deepfake)...',
       searchAriaLabel: 'Cari istilah literasi digital',
@@ -267,9 +302,9 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       resetSearch: 'Reset Pencarian',
       realExampleLabel: 'Contoh Kasus',
       preventionLabel: 'Cara Mencegah',
-      exploreTermBtn: 'Pelajari Istilah',
+      exploreTermBtn: 'Pelajari',
       termMetaSummary: (variantsCount, sourcesCount) =>
-        `${variantsCount} jenis & bentuk · ${sourcesCount} sumber resmi`,
+        `${variantsCount} jenis · ${sourcesCount} sumber`,
     },
     articleDetail: {
       backToList: 'Kembali ke Daftar Artikel',
@@ -305,41 +340,56 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       dutiesSubtitle: 'Tanggung jawab bersama agar internet tetap sehat.',
     },
     quiz: {
-      eyebrow: 'Kuis Interaktif · 20 Soal Acak',
+      eyebrow: (mode) => `Kuis Interaktif · ${mode} Soal Acak`,
       heading: 'Kuis Literasi Digital',
       subtitle:
-        'Uji pemahamanmu dari 10 artikel terpercaya, kamus istilah, dan Etika Digital & Pancasila.',
+        'Pilih mode 10, 15, atau 20 soal dari bank 90 soal. Peringkat papan skor ditentukan dari jumlah jawaban benar terbanyak dan waktu pengerjaan tercepat.',
+      modeSelectLabel: 'Pilih Jumlah Soal',
+      modeOptionLabel: (mode) => `${mode} Soal`,
+      modeOptionDesc: (mode) =>
+        mode === 10
+          ? 'Cepat & ringkas'
+          : mode === 15
+            ? 'Tantangan menengah'
+            : 'Tantangan penuh',
       statQuestions: 'Soal / Sesi',
       statBestScore: 'Skor Tertinggi',
-      statParticipants: 'Peserta Tercatat',
+      statParticipants: 'Peserta Top 10',
       readyCardEyebrow: 'Siap Menguji Pemahaman?',
-      readyCardTitle: 'Identitas Peserta Aktif',
+      readyCardTitle: 'Atur Sesi Kuis',
       activePlayerLabel: 'Nama Peserta',
       lockedPlayerNote:
-        'Nama terkunci sesuai pendaftaran awal di perangkat ini. Papan skor hanya mencatat nilai jika jumlah jawaban benarmu lebih tinggi dari rekor sebelumnya.',
-      startButton: 'Mulai Kuis 20 Soal',
+        'Nama terkunci sesuai pendaftaran awal di perangkat ini. Papan skor diperbarui otomatis jika jawaban benarmu lebih banyak atau waktumu lebih cepat pada skor yang sama.',
+      startButton: (mode) => `Mulai Kuis ${mode} Soal`,
+      leaderboardsEyebrow: 'Papan Skor Real-Time · Top 10',
+      leaderboardsHeading: 'Peringkat 3 Mode Kuis',
+      leaderboardsSubtitle:
+        'Urutan ditentukan dari jumlah jawaban benar tertinggi, lalu waktu tercepat jika skor seri.',
+      adminActiveNotice: 'Mode Admin aktif — kamu dapat mereset papan skor.',
       questionCounter: (current, total) => `Soal ${current} dari ${total}`,
       progressLabel: (percent) => `${percent}% selesai`,
       typeTrueFalse: 'Benar / Salah',
       typeMultipleChoice: 'Pilihan Ganda',
       savingNext: 'Menyimpan jawaban & lanjut ke soal berikutnya...',
+      savingScore: 'Menyimpan skor ke papan peringkat...',
       autoAdvanceHint: 'Pilih jawaban untuk otomatis lanjut ke soal berikutnya.',
       playerChipPrefix: 'Peserta:',
       resultEyebrow: 'Hasil Akhir Kuis',
       resultHeadline: (score, total) => `Kamu menjawab benar ${score} dari ${total} soal`,
       correctLabel: 'Benar',
       wrongLabel: 'Salah',
-      newBestBadge: 'Rekor Skor Tertinggi Baru!',
+      newBestBadge: 'Rekor Baru!',
       recordCreatedNote: 'Skor pertamamu berhasil dicatat ke Papan Skor.',
-      recordImprovedNote: (prev) =>
-        `Skor barumu mengalahkan rekor sebelumnya (${prev} benar) dan berhasil diperbarui di Papan Skor.`,
-      recordNotImprovedNote: (best, total) =>
-        `Skor tertinggimu sebelumnya (${best}/${total} benar) lebih tinggi atau sama, sehingga Papan Skor tetap mempertahankan rekor terbaikmu.`,
+      recordImprovedNote: (prev, prevTime) =>
+        `Rekor barumu mengalahkan catatan sebelumnya (${prev} benar · ${prevTime}) dan berhasil diperbarui di Papan Skor.`,
+      recordNotImprovedNote: (best, total, bestTime) =>
+        `Rekor terbaikmu sebelumnya (${best}/${total} benar · ${bestTime}) masih lebih unggul, sehingga Papan Skor mempertahankan catatan terbaikmu.`,
       finalScoreLabel: 'Skor Akhir Kamu',
-      bestScoreLabel: 'Best Score (Tertinggi)',
+      bestScoreLabel: 'Top Skor Mode Ini',
       bestScoreOwner: (name) => `Diraih oleh ${name}`,
       noRecordYet: 'Belum ada rekor tercatat',
-      playAgainBtn: 'Main Lagi (20 Soal Acak Baru)',
+      playAgainBtn: (mode) => `Main Lagi (${mode} Soal Baru)`,
+      backToLobbyBtn: 'Lihat 3 Papan Skor & Ganti Mode',
       reviewHeading: 'Pembahasan Jawaban',
       reviewSubtitle:
         'Tinjau kembali hasil benar/salah beserta penjelasan lengkap untuk setiap soal yang baru saja kamu kerjakan.',
@@ -350,14 +400,20 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       explanationLabel: 'Penjelasan:',
     },
     leaderboard: {
-      title: 'Papan Skor (Leaderboard)',
-      subtitle: 'Peringkat berdasarkan jumlah jawaban benar tertinggi tiap peserta',
-      emptyTitle: 'Belum ada peserta tercatat',
-      emptyDesc:
-        'Selesaikan kuis 20 soal untuk menjadi peserta pertama di papan skor!',
+      title: 'Papan Skor',
+      titleForMode: (mode) => `Leaderboard ${mode} Soal`,
+      subtitle: 'Top 10 skor benar tertinggi & waktu tercepat',
+      topTenTag: 'Top 10',
+      cloudLabel: 'Sinkron Online',
+      localLabel: 'Mode Lokal',
+      loadingLabel: 'Memuat papan skor...',
+      emptyTitle: 'Belum ada peserta',
+      emptyDescMode: (mode) =>
+        `Selesaikan kuis ${mode} soal untuk menjadi peringkat #1!`,
       youBadge: 'Kamu',
-      correctUnit: (score, total) => `${score}/${total} benar`,
+      correctUnit: (score, total) => `${score}/${total}`,
       resetBtn: 'Reset',
+      resettingBtn: 'Mereset...',
       confirmResetLabel: 'Hapus semua skor?',
       confirmYes: 'Ya, Reset',
       confirmCancel: 'Batal',
@@ -415,9 +471,20 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       languageLabel: 'Language',
       langId: 'Indonesia',
       langEn: 'English',
+      adminSectionLabel: 'Admin Access',
+      adminLoginBtn: 'Admin Login (Google)',
+      adminLogoutBtn: 'Admin Logout',
+      adminLoggingIn: 'Signing in...',
+      adminActiveBadge: 'Admin Active',
+      adminHint: 'For organizers to reset quiz leaderboards.',
+      adminErrorNotConfigured:
+        'Firebase is not configured yet. Add VITE_FIREBASE_* keys in Vercel Environment Variables.',
+      adminErrorNotAuthorized:
+        'This Google account is not authorized as an Admin.',
+      adminErrorPopupClosed: 'Login window was closed before finishing.',
+      adminErrorNetwork: 'Unable to reach authentication service. Try again.',
     },
     onboarding: {
-      eyebrow: 'OBE Showcase · Informatics FTIK UPS Tegal',
       heading: 'Welcome to the Digital Literacy Platform',
       description:
         'Enter your name once to get started. Your name is saved automatically on this device and will be used for the quiz leaderboard.',
@@ -439,7 +506,7 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       aboutParagraphs: [
         'The Student Digital Literacy Platform is designed as a concise, trustworthy, and device-friendly self-learning hub to help university students and everyday internet users navigate today’s fast-moving world of social media and artificial intelligence. With hoaxes, phishing scams, personal data leaks, and online harassment on the rise, the ability to verify information critically has become an essential everyday life skill.',
         'All learning content on this platform is curated systematically from official guidelines and credible references. You can read 10 practical guides on anti-hoax verification and digital security, explore 10 essential glossary terms complete with attack variants and real-world case examples, and learn how the five principles of Pancasila alongside digital citizen rights and duties apply online.',
-        'Beyond reading, you can put your judgment into practice with an interactive 20-question quiz drawn randomly from a 90-question bank, complete with detailed answer explanations and a device leaderboard. The platform supports light and dark themes, seamless Indonesian and English switching, and smooth performance across phones, tablets, laptops, and desktops.',
+        'Beyond reading, you can challenge yourself with an interactive quiz in 10, 15, or 20 randomized question modes from a 90-question bank, complete with detailed answer explanations and 3 dedicated Top 10 leaderboards ranked by highest accuracy and fastest completion time. The platform supports light and dark themes, Indonesian and English switching, and smooth responsiveness across phones, tablets, laptops, and desktops.',
       ],
       featuresEyebrow: 'Four Core Features',
       featuresHeading: 'Four Core Pillars of Learning',
@@ -457,8 +524,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       card3Action: 'Explore Ethics',
       card4Title: 'Digital Literacy Quiz',
       card4Description:
-        'Answer 20 randomized questions drawn directly from articles, the glossary, and Pancasila digital ethics, then review full explanations and your leaderboard rank.',
-      card4Action: 'Start 20 Questions',
+        'Pick 10, 15, or 20 randomized questions from articles, glossary terms, and Pancasila ethics, then compete on accuracy and speed across 3 leaderboards.',
+      card4Action: 'Start Quiz',
     },
     articles: {
       eyebrow: 'Articles & Glossary',
@@ -477,9 +544,9 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       resetSearch: 'Reset Search',
       realExampleLabel: 'Real-World Example',
       preventionLabel: 'How to Prevent',
-      exploreTermBtn: 'Explore Term',
+      exploreTermBtn: 'Explore',
       termMetaSummary: (variantsCount, sourcesCount) =>
-        `${variantsCount} types & forms · ${sourcesCount} official sources`,
+        `${variantsCount} types · ${sourcesCount} sources`,
     },
     articleDetail: {
       backToList: 'Back to Articles',
@@ -515,41 +582,56 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       dutiesSubtitle: 'Shared responsibilities to keep the internet healthy.',
     },
     quiz: {
-      eyebrow: 'Interactive Quiz · 20 Random Questions',
+      eyebrow: (mode) => `Interactive Quiz · ${mode} Random Questions`,
       heading: 'Digital Literacy Quiz',
       subtitle:
-        'Test your understanding of all 10 trusted articles, the glossary, and Digital Ethics & Pancasila.',
+        'Choose 10, 15, or 20 questions from a 90-question bank. Leaderboard rankings prioritize highest correct answers, with fastest completion time breaking ties.',
+      modeSelectLabel: 'Choose Question Count',
+      modeOptionLabel: (mode) => `${mode} Questions`,
+      modeOptionDesc: (mode) =>
+        mode === 10
+          ? 'Quick warm-up'
+          : mode === 15
+            ? 'Standard challenge'
+            : 'Full challenge',
       statQuestions: 'Questions / Run',
-      statBestScore: 'Best Score',
-      statParticipants: 'Recorded Players',
+      statBestScore: 'Top Score',
+      statParticipants: 'Top 10 Players',
       readyCardEyebrow: 'Ready to Test Your Skills?',
-      readyCardTitle: 'Active Participant Identity',
+      readyCardTitle: 'Configure Quiz Session',
       activePlayerLabel: 'Participant Name',
       lockedPlayerNote:
-        'Your name is locked to this device from initial registration. The leaderboard only updates your entry when you beat your previous correct count.',
-      startButton: 'Start 20-Question Quiz',
+        'Your name is locked to this device from initial registration. Your leaderboard record updates automatically when you score higher or finish faster on the same score.',
+      startButton: (mode) => `Start ${mode}-Question Quiz`,
+      leaderboardsEyebrow: 'Real-Time Leaderboards · Top 10',
+      leaderboardsHeading: 'Standings Across All 3 Quiz Modes',
+      leaderboardsSubtitle:
+        'Ranked by highest correct answers first, then fastest completion time on ties.',
+      adminActiveNotice: 'Admin mode active — leaderboard reset controls unlocked.',
       questionCounter: (current, total) => `Question ${current} of ${total}`,
       progressLabel: (percent) => `${percent}% complete`,
       typeTrueFalse: 'True / False',
       typeMultipleChoice: 'Multiple Choice',
       savingNext: 'Saving answer & advancing to the next question...',
+      savingScore: 'Saving your score to the leaderboard...',
       autoAdvanceHint: 'Select an option to advance automatically to the next question.',
       playerChipPrefix: 'Player:',
       resultEyebrow: 'Final Quiz Results',
       resultHeadline: (score, total) => `You answered ${score} out of ${total} correctly`,
       correctLabel: 'Correct',
       wrongLabel: 'Incorrect',
-      newBestBadge: 'New All-Time Best Score!',
+      newBestBadge: 'New Record!',
       recordCreatedNote: 'Your first score has been recorded on the Leaderboard.',
-      recordImprovedNote: (prev) =>
-        `Your new score beat your previous record (${prev} correct) and updated the Leaderboard.`,
-      recordNotImprovedNote: (best, total) =>
-        `Your previous record (${best}/${total} correct) is higher or equal, so the Leaderboard keeps your best score.`,
+      recordImprovedNote: (prev, prevTime) =>
+        `Your new run beat your previous record (${prev} correct · ${prevTime}) and updated the Leaderboard.`,
+      recordNotImprovedNote: (best, total, bestTime) =>
+        `Your previous record (${best}/${total} correct · ${bestTime}) remains stronger, so the Leaderboard keeps your best run.`,
       finalScoreLabel: 'Your Final Score',
-      bestScoreLabel: 'Best Score (Highest)',
+      bestScoreLabel: 'Mode Top Score',
       bestScoreOwner: (name) => `Held by ${name}`,
       noRecordYet: 'No record yet',
-      playAgainBtn: 'Play Again (20 New Random Questions)',
+      playAgainBtn: (mode) => `Play Again (${mode} New Questions)`,
+      backToLobbyBtn: 'View All 3 Leaderboards & Modes',
       reviewHeading: 'Answer Explanations',
       reviewSubtitle:
         'Review which answers were right or wrong along with the full explanation for each question.',
@@ -561,13 +643,19 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
     },
     leaderboard: {
       title: 'Leaderboard',
-      subtitle: 'Ranked by each participant’s highest number of correct answers',
-      emptyTitle: 'No participants recorded yet',
-      emptyDesc:
-        'Complete a 20-question quiz to become the first player on the leaderboard!',
+      titleForMode: (mode) => `${mode}-Question Leaderboard`,
+      subtitle: 'Top 10 by highest accuracy & fastest time',
+      topTenTag: 'Top 10',
+      cloudLabel: 'Live Sync',
+      localLabel: 'Local Mode',
+      loadingLabel: 'Loading leaderboard...',
+      emptyTitle: 'No players yet',
+      emptyDescMode: (mode) =>
+        `Finish a ${mode}-question quiz to claim the #1 spot!`,
       youBadge: 'You',
-      correctUnit: (score, total) => `${score}/${total} correct`,
+      correctUnit: (score, total) => `${score}/${total}`,
       resetBtn: 'Reset',
+      resettingBtn: 'Resetting...',
       confirmResetLabel: 'Clear all scores?',
       confirmYes: 'Yes, Reset',
       confirmCancel: 'Cancel',

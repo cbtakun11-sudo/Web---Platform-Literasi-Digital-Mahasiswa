@@ -42,32 +42,32 @@ export default function EthicsView() {
     <div className="space-y-14">
       <section
         aria-labelledby="etika-heading"
-        className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-10"
+        className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-10"
       >
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
+        <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-center gap-3 sm:grid-cols-12 sm:gap-8 lg:gap-10">
+          <div className="min-w-0 sm:col-span-7">
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 sm:text-sm">
               {t.ethics.eyebrow}
             </p>
             <h1
               id="etika-heading"
-              className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl [text-wrap:balance]"
+              className="mt-1.5 text-lg font-extrabold leading-snug tracking-tight text-slate-900 dark:text-white sm:mt-2 sm:text-4xl [text-wrap:balance]"
             >
               {t.ethics.heading}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:text-base lg:text-lg">
               {t.ethics.subtitle}
             </p>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 sm:col-span-5">
             <IllustratedFrame
               src={ethicsImage.src}
               alt={ethicsImage.alt}
-              aspectClass="aspect-[16/9]"
+              aspectClass="aspect-square sm:aspect-[16/9]"
               fallbackLabel={t.ethics.heading}
-              className="rounded-2xl border border-slate-100 dark:border-transparent"
-              imgClassName="object-contain p-2"
+              className="rounded-xl border border-slate-100 dark:border-transparent sm:rounded-2xl"
+              imgClassName="object-contain p-1 sm:p-2"
             />
           </div>
         </div>
@@ -227,10 +227,7 @@ export default function EthicsView() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
-              {language === 'en' ? 'Part A' : 'Bagian A'}
-            </p>
-            <h3 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
               {t.ethics.rightsTitle}
             </h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
@@ -261,10 +258,7 @@ export default function EthicsView() {
           </div>
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
-              {language === 'en' ? 'Part B' : 'Bagian B'}
-            </p>
-            <h3 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
               {t.ethics.dutiesTitle}
             </h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">

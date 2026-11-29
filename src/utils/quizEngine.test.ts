@@ -5,10 +5,13 @@ import { ARTICLES } from '../data/artikel';
 import { GLOSSARY_TERMS } from '../data/istilah';
 import {
   buildUpdatedRecentIds,
+  computeRankScore,
   evaluateQuiz,
   formatDuration,
   getScoreFeedback,
+  isBetterScore,
   isQuizComplete,
+  QUIZ_MODE_OPTIONS,
   QUIZ_SESSION_LENGTH,
   selectRandomQuestions,
   shuffleItems,
@@ -266,6 +269,42 @@ test('getScoreFeedback covers all score bands in ID and EN and formatDuration fo
   assert.equal(getScoreFeedback(16, 20, 'en').title, 'Great Job! Digital-Ready');
   assert.equal(formatDuration(0), '00:00');
   assert.equal(formatDuration(75), '01:15');
+});
+
+test('computeRankScore and isBetterScore break tied scores by fastest completion time', () => {
+  assert.deepEqual(QUIZ_MODE_OPTIONS, [10, 15, 20]);
+
+  // Higher score always produces higher rankScore regardless of time
+  assert.ok(computeRankScore(15, 300) > computeRankScore(14, 10));
+
+  // Same score: faster duration produces strictly higher rankScore
+  assert.ok(computeRankScore(20, 45) > computeRankScore(20, 62));
+
+  // isBetterScore checks score first, then strictly faster time
+  assert.equal(
+    isBetterScore({ score: 15, durationSeconds: 90 }, { score: 14, durationSeconds: 20 }),
+    true
+  );
+  assert.equal(
+    isBetterScore({ score: 15, durationSeconds: 40 }, { score: 15, durationSeconds: 55 }),
+    true
+  );
+  assert.equal(
+    isBetterScore({ score: 15, durationSeconds: 55 }, { score: 15, durationSeconds: 55 }),
+    false
+  );
+  assert.equal(
+    isBetterScore({ score: 15, durationSeconds: 70 }, { score: 15, durationSeconds: 55 }),
+    false
+  );
+});
+
+test('selectRandomQuestions draws exact counts for 10, 15, and 20 question modes', () => {
+  for (const mode of QUIZ_MODE_OPTIONS) {
+    const drawn = selectRandomQuestions(QUIZ_QUESTIONS, mode, createSeededRng(mode));
+    assert.equal(drawn.length, mode);
+    assert.equal(new Set(drawn.map((q) => q.id)).size, mode);
+  }
 });
 
 test('English datasets mirror Indonesian IDs and counts across articles, glossary, ethics, and quiz', async () => {

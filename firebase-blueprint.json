@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Skor terbaik peserta kuis literasi digital pada satu mode jumlah soal (10, 15, atau 20 soal).",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "description": "Identitas unik perangkat peserta (tersimpan otomatis di browser)."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Nama peserta kuis (2–40 karakter)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Jumlah jawaban benar (0 sampai totalQuestions)."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total soal pada mode kuis (10, 15, atau 20)."
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Persentase jawaban benar (0–100)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Lama pengerjaan kuis dalam detik (minimal 1 detik)."
+        },
+        "rankScore": {
+          "type": "integer",
+          "description": "Nilai peringkat tunggal (score * 100000 - durationSeconds) untuk pengurutan skor tertinggi lalu waktu tercepat tanpa composite index."
+        },
+        "mode": {
+          "type": "integer",
+          "description": "Mode jumlah soal kuis (10, 15, atau 20)."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu penyelesaian kuis dalam format ISO-8601."
+        }
+      },
+      "required": [
+        "deviceId",
+        "playerName",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "durationSeconds",
+        "rankScore",
+        "mode",
+        "completedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar akun admin terverifikasi yang berwenang mereset papan skor.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/leaderboard_20/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Papan skor Top 10 untuk mode Kuis 20 Soal."
+    },
+    "/leaderboard_15/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Papan skor Top 10 untuk mode Kuis 15 Soal."
+    },
+    "/leaderboard_10/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Papan skor Top 10 untuk mode Kuis 10 Soal."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Dokumen verifikasi hak akses admin berdasarkan Firebase Auth UID."
+    }
+  }
+}

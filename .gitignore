@@ -5,9 +5,10 @@ dev-dist/
 build/
 coverage/
 
-# Variabel lingkungan
+# Variabel lingkungan (template .env.example tetap disertakan)
 .env
 .env.*
+!.env.example
 
 # Log & berkas sementara
 *.log
@@ -24,6 +25,7 @@ Thumbs.db
 *.suo
 *.swp
 
-# Folder hasil pengujian lokal
+# Folder pengujian, cache lokal, & deployment
 .playwright-cli/
 .vercel/
+.aistudio/

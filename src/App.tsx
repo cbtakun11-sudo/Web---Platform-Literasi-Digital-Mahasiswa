@@ -14,6 +14,7 @@ import NameOnboardingGate from './components/NameOnboardingGate';
 import OfflineIndicator from './components/OfflineIndicator';
 import QuizView from './components/QuizView';
 import TopNav from './components/TopNav';
+import { AdminAuthProvider } from './context/AdminAuthContext';
 import {
   AppPreferencesProvider,
   useAppPreferences,
@@ -547,7 +548,9 @@ function AppShell() {
 export default function App() {
   return (
     <AppPreferencesProvider>
-      <AppShell />
+      <AdminAuthProvider>
+        <AppShell />
+      </AdminAuthProvider>
     </AppPreferencesProvider>
   );
 }

@@ -1,16 +1,40 @@
 import type {
   LeaderboardEntry,
   LeaderboardRecordStatus,
+  QuizMode,
 } from '../types/literacy';
-import { sortLeaderboard } from './quizEngine';
+import {
+  computeRankScore,
+  isBetterScore,
+  QUIZ_SESSION_LENGTH,
+  sortLeaderboard,
+} from './quizEngine';
 
-export const HIGH_SCORE_STORAGE_KEY = 'pldm_quiz_high_score_v3';
-export const LEADERBOARD_STORAGE_KEY = 'pldm_quiz_leaderboard_v2';
 export const RECENT_QUESTIONS_STORAGE_KEY = 'pldm_quiz_recent_questions_v2';
 export const PLAYER_NAME_STORAGE_KEY = 'pldm_quiz_last_player_name_v1';
 
-const LEGACY_KEYS = ['pldm_quiz_high_score_v2', 'pldm_quiz_leaderboard_v1'];
-const MAX_LEADERBOARD_ENTRIES = 20;
+// Batas maksimum data yang disimpan & ditampilkan di setiap papan skor (Top 10)
+export const MAX_LEADERBOARD_ENTRIES = 10;
+
+// Kunci penyimpanan per mode kuis (10, 15, atau 20 soal)
+export function getLeaderboardStorageKey(mode: QuizMode = QUIZ_SESSION_LENGTH): string {
+  return `pldm_quiz_leaderboard_v3_${mode}`;
+}
+
+export function getHighScoreStorageKey(mode: QuizMode = QUIZ_SESSION_LENGTH): string {
+  return `pldm_quiz_high_score_v4_${mode}`;
+}
+
+// Ekspor konstanta default (mode 20 soal) untuk kompatibilitas
+export const HIGH_SCORE_STORAGE_KEY = getHighScoreStorageKey(QUIZ_SESSION_LENGTH);
+export const LEADERBOARD_STORAGE_KEY = getLeaderboardStorageKey(QUIZ_SESSION_LENGTH);
+
+const LEGACY_KEYS = [
+  'pldm_quiz_high_score_v2',
+  'pldm_quiz_high_score_v3',
+  'pldm_quiz_leaderboard_v1',
+  'pldm_quiz_leaderboard_v2',
+];
 
 export interface StorageLike {
   getItem: (key: string) => string | null;
@@ -29,47 +53,48 @@ function getDefaultStorage(): StorageLike | null {
   }
 }
 
-/**
- * Resets both the leaderboard and saved high score cleanly.
- */
+export function normalizeNameKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+// Menghapus papan skor dan skor tertinggi untuk mode kuis tertentu di penyimpanan lokal
 export function resetLeaderboard(
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
   storage: StorageLike | null = getDefaultStorage()
 ): void {
   if (!storage) {
     return;
   }
+  const lbKey = getLeaderboardStorageKey(mode);
+  const hsKey = getHighScoreStorageKey(mode);
   try {
     if (typeof storage.removeItem === 'function') {
-      storage.removeItem(LEADERBOARD_STORAGE_KEY);
-      storage.removeItem(HIGH_SCORE_STORAGE_KEY);
-      for (const legacyKey of LEGACY_KEYS) {
-        storage.removeItem(legacyKey);
+      storage.removeItem(lbKey);
+      storage.removeItem(hsKey);
+      if (mode === QUIZ_SESSION_LENGTH) {
+        for (const legacyKey of LEGACY_KEYS) {
+          storage.removeItem(legacyKey);
+        }
       }
     } else {
-      storage.setItem(LEADERBOARD_STORAGE_KEY, '[]');
-      storage.setItem(HIGH_SCORE_STORAGE_KEY, '');
+      storage.setItem(lbKey, '[]');
+      storage.setItem(hsKey, '');
     }
   } catch {
-    // Ignore storage errors gracefully
+    // Abaikan error penyimpanan dengan aman
   }
 }
 
-function normalizeNameKey(name: string): string {
-  return name.trim().replace(/\s+/g, ' ').toLowerCase();
-}
-
-/**
- * Reads the persisted highest quiz score from localStorage.
- * Returns null if no valid high score has been saved yet.
- */
+// Membaca skor tertinggi untuk mode kuis tertentu dari localStorage
 export function loadHighScore(
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
   storage: Pick<StorageLike, 'getItem'> | null = getDefaultStorage()
 ): number | null {
   if (!storage) {
     return null;
   }
   try {
-    const raw = storage.getItem(HIGH_SCORE_STORAGE_KEY);
+    const raw = storage.getItem(getHighScoreStorageKey(mode));
     if (raw === null) {
       return null;
     }
@@ -83,20 +108,21 @@ export function loadHighScore(
   }
 }
 
-// Menyimpan skor tertinggi ke localStorage jika skor baru mengalahkan rekor sebelumnya
+// Menyimpan skor tertinggi per mode ke localStorage jika skor baru mengalahkan rekor sebelumnya
 export function saveHighScore(
   score: number,
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
   storage: StorageLike | null = getDefaultStorage()
 ): { highScore: number; isNewRecord: boolean } {
   const safeScore = Math.max(0, Math.floor(score));
-  const previous = loadHighScore(storage);
+  const previous = loadHighScore(mode, storage);
 
   if (previous === null || safeScore > previous) {
     if (storage) {
       try {
-        storage.setItem(HIGH_SCORE_STORAGE_KEY, String(safeScore));
+        storage.setItem(getHighScoreStorageKey(mode), String(safeScore));
       } catch {
-        // Ignore quota or privacy-mode storage errors gracefully
+        // Abaikan error kuota atau mode privat browser
       }
     }
     return {
@@ -133,17 +159,16 @@ function isValidLeaderboardEntry(value: unknown): value is LeaderboardEntry {
   );
 }
 
-/**
- * Loads and returns the sorted leaderboard from localStorage.
- */
+// Memuat Top 10 papan skor terurut untuk mode kuis tertentu dari localStorage
 export function loadLeaderboard(
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
   storage: Pick<StorageLike, 'getItem'> | null = getDefaultStorage()
 ): LeaderboardEntry[] {
   if (!storage) {
     return [];
   }
   try {
-    const raw = storage.getItem(LEADERBOARD_STORAGE_KEY);
+    const raw = storage.getItem(getLeaderboardStorageKey(mode));
     if (!raw) {
       return [];
     }
@@ -160,23 +185,43 @@ export function loadLeaderboard(
   }
 }
 
-// Mencatat hasil kuis ke papan skor tanpa duplikasi nama/perangkat:
-// jika peserta sudah tercatat dan skor baru tidak lebih tinggi, data lama tetap dipertahankan
+// Menyimpan salinan Top 10 papan skor (misalnya hasil sinkronisasi cloud) ke cache lokal
+export function saveLeaderboardCache(
+  entries: readonly LeaderboardEntry[],
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
+  storage: StorageLike | null = getDefaultStorage()
+): void {
+  if (!storage) {
+    return;
+  }
+  try {
+    const trimmed = sortLeaderboard(entries).slice(0, MAX_LEADERBOARD_ENTRIES);
+    storage.setItem(getLeaderboardStorageKey(mode), JSON.stringify(trimmed));
+  } catch {
+    // Abaikan error penyimpanan lokal
+  }
+}
+
+// Mencatat hasil kuis ke papan skor per mode tanpa duplikasi nama/perangkat:
+// data diperbarui jika skor lebih tinggi ATAU skor sama dengan waktu lebih cepat
 export function recordLeaderboardEntry(
-  input: Omit<LeaderboardEntry, 'id' | 'completedAt'>,
+  input: Omit<LeaderboardEntry, 'id' | 'completedAt' | 'rankScore' | 'mode'>,
+  mode: QuizMode = QUIZ_SESSION_LENGTH,
   storage: StorageLike | null = getDefaultStorage()
 ): {
   entries: LeaderboardEntry[];
   entry: LeaderboardEntry;
   rank: number | null;
   status: LeaderboardRecordStatus;
+  previousEntry: LeaderboardEntry | null;
 } {
   const cleanName = input.playerName.trim().replace(/\s+/g, ' ').slice(0, 40);
   const safeName = cleanName || 'Peserta';
   const normalizedTargetName = normalizeNameKey(safeName);
-  const safeScore = Math.max(0, Math.floor(input.score));
+  const safeScore = Math.max(0, Math.min(mode, Math.floor(input.score)));
+  const safeDuration = Math.max(1, Math.floor(input.durationSeconds));
 
-  const existing = loadLeaderboard(storage);
+  const existing = loadLeaderboard(mode, storage);
   const existingIndex = existing.findIndex((item) => {
     const sameDevice =
       Boolean(input.deviceId) &&
@@ -186,26 +231,39 @@ export function recordLeaderboardEntry(
     return sameDevice || sameName;
   });
 
-  if (existingIndex >= 0) {
-    const previousEntry = existing[existingIndex];
-    if (safeScore <= previousEntry.score) {
-      return {
-        entries: existing,
-        entry: previousEntry,
-        rank: existingIndex + 1,
-        status: 'not-improved',
-      };
-    }
+  const previousEntry = existingIndex >= 0 ? existing[existingIndex] : null;
+
+  if (
+    previousEntry &&
+    !isBetterScore(
+      { score: safeScore, durationSeconds: safeDuration },
+      {
+        score: previousEntry.score,
+        durationSeconds: previousEntry.durationSeconds,
+      }
+    )
+  ) {
+    return {
+      entries: existing,
+      entry: previousEntry,
+      rank: existingIndex + 1,
+      status: 'not-improved',
+      previousEntry,
+    };
   }
 
   const entry: LeaderboardEntry = {
-    id: `lb-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id:
+      previousEntry?.id ??
+      `lb-${mode}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     deviceId: input.deviceId,
     playerName: safeName,
     score: safeScore,
-    totalQuestions: Math.max(1, Math.floor(input.totalQuestions)),
-    percentage: Math.max(0, Math.min(100, Math.round(input.percentage))),
-    durationSeconds: Math.max(1, Math.floor(input.durationSeconds)),
+    totalQuestions: mode,
+    percentage: Math.max(0, Math.min(100, Math.round((safeScore / mode) * 100))),
+    durationSeconds: safeDuration,
+    rankScore: computeRankScore(safeScore, safeDuration),
+    mode,
     completedAt: new Date().toISOString(),
   };
 
@@ -221,9 +279,9 @@ export function recordLeaderboardEntry(
 
   if (storage) {
     try {
-      storage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(updated));
+      storage.setItem(getLeaderboardStorageKey(mode), JSON.stringify(updated));
     } catch {
-      // Ignore storage quota errors gracefully
+      // Abaikan error kuota penyimpanan
     }
   }
 
@@ -233,13 +291,12 @@ export function recordLeaderboardEntry(
     entries: updated,
     entry,
     rank: foundIndex >= 0 ? foundIndex + 1 : null,
-    status: existingIndex >= 0 ? 'improved' : 'created',
+    status: previousEntry ? 'improved' : 'created',
+    previousEntry,
   };
 }
 
-/**
- * Loads recently served question IDs from localStorage to prevent repetitive quiz sessions.
- */
+// Memuat riwayat ID soal yang baru muncul agar tidak berulang berturut-turut
 export function loadRecentQuestionIds(
   storage: Pick<StorageLike, 'getItem'> | null = getDefaultStorage()
 ): string[] {
@@ -261,9 +318,7 @@ export function loadRecentQuestionIds(
   }
 }
 
-/**
- * Persists recently served question IDs to localStorage.
- */
+// Menyimpan riwayat ID soal ke localStorage
 export function saveRecentQuestionIds(
   ids: readonly string[],
   storage: StorageLike | null = getDefaultStorage()
@@ -274,13 +329,11 @@ export function saveRecentQuestionIds(
   try {
     storage.setItem(RECENT_QUESTIONS_STORAGE_KEY, JSON.stringify(ids));
   } catch {
-    // Ignore storage quota errors gracefully
+    // Abaikan error kuota penyimpanan
   }
 }
 
-/**
- * Loads the last player name entered in the quiz lobby.
- */
+// Membaca nama peserta terakhir
 export function loadLastPlayerName(
   storage: Pick<StorageLike, 'getItem'> | null = getDefaultStorage()
 ): string {
@@ -295,9 +348,7 @@ export function loadLastPlayerName(
   }
 }
 
-/**
- * Persists the last player name for convenience across sessions.
- */
+// Menyimpan nama peserta terakhir
 export function saveLastPlayerName(
   name: string,
   storage: StorageLike | null = getDefaultStorage()
@@ -308,6 +359,6 @@ export function saveLastPlayerName(
   try {
     storage.setItem(PLAYER_NAME_STORAGE_KEY, name.trim().slice(0, 40));
   } catch {
-    // Ignore storage quota errors gracefully
+    // Abaikan error kuota penyimpanan
   }
 }

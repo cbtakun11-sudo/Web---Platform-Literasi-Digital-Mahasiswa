@@ -118,10 +118,7 @@ export default function NameOnboardingGate() {
             />
           </div>
 
-          <p className="mt-5 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-400">
-            {t.onboarding.eyebrow}
-          </p>
-          <h1 className="mt-2 font-[var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          <h1 className="mt-5 font-[var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             {t.onboarding.heading}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">

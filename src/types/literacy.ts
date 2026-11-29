@@ -115,6 +115,12 @@ export interface QuizEvaluation {
   reviews: QuizReviewItem[];
 }
 
+export type QuizMode = 10 | 15 | 20;
+
+export const QUIZ_MODES: readonly QuizMode[] = [10, 15, 20] as const;
+
+export type LeaderboardSyncMode = 'cloud' | 'local';
+
 export interface LeaderboardEntry {
   id: string;
   deviceId?: string;
@@ -123,6 +129,8 @@ export interface LeaderboardEntry {
   totalQuestions: number;
   percentage: number;
   durationSeconds: number;
+  rankScore?: number;
+  mode?: QuizMode;
   completedAt: string;
 }
 

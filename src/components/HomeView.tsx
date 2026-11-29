@@ -21,7 +21,7 @@ interface HomeViewProps {
 type FeatureCardId = 'artikel' | 'etika' | 'kuis' | 'istilah';
 
 function PillarIcon({ icon }: { icon: FeatureCardId }) {
-  const iconClass = 'h-5 w-5 text-blue-700 dark:text-blue-400';
+  const iconClass = 'h-4 w-4 text-blue-700 dark:text-blue-400 sm:h-5 sm:w-5';
   if (icon === 'artikel') {
     return <BookOpen className={iconClass} aria-hidden="true" />;
   }
@@ -94,46 +94,47 @@ export default function HomeView({
   };
 
   return (
-    <div className="space-y-14 sm:space-y-20">
+    <div className="space-y-10 sm:space-y-16 lg:space-y-20">
       <section
         aria-labelledby="beranda-heading"
-        className="rounded-3xl border border-slate-200 bg-white p-6 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 sm:p-10 lg:p-12"
+        className="rounded-3xl border border-slate-200 bg-white p-4 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 sm:p-10 lg:p-12"
       >
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col justify-center lg:col-span-7">
+        {/* Tata letak 2 kolom (teks di kiri, ilustrasi di kanan) konsisten di semua perangkat & tema */}
+        <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-center gap-3 sm:grid-cols-12 sm:gap-8 lg:gap-12">
+          <div className="flex min-w-0 flex-col justify-center sm:col-span-7">
             <h1
               id="beranda-heading"
-              className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl [text-wrap:balance]"
+              className="text-lg font-extrabold leading-snug tracking-tight text-slate-900 dark:text-white sm:text-4xl sm:leading-tight lg:text-5xl [text-wrap:balance]"
             >
               {t.home.heroTitle}
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-5 sm:max-w-xl sm:text-base lg:text-lg">
               {t.home.heroDescription}
             </p>
           </div>
 
-          <div className="flex items-center lg:col-span-5">
+          <div className="flex min-w-0 items-center justify-center sm:col-span-5">
             <IllustratedFrame
               src={heroImage.src}
               darkSrc={heroImage.darkSrc}
               alt={heroImage.alt}
-              aspectClass="aspect-[4/3] lg:h-full lg:aspect-auto"
+              aspectClass="aspect-square sm:aspect-[4/3] lg:h-full lg:aspect-auto"
               fallbackLabel={t.appTitle}
-              className="rounded-2xl border border-slate-100 dark:border-transparent"
-              imgClassName="object-contain p-2 sm:p-4"
+              className="rounded-xl border border-slate-100 dark:border-transparent sm:rounded-2xl"
+              imgClassName="object-contain p-1 sm:p-3 lg:p-4"
             />
           </div>
         </div>
 
-        <div className="mt-7 border-t border-slate-200/80 pt-6 dark:border-slate-800 sm:mt-10 sm:pt-8">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
+        <div className="mt-5 border-t border-slate-200/80 pt-5 dark:border-slate-800 sm:mt-10 sm:pt-8">
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 sm:text-sm">
             {t.home.aboutEyebrow}
           </p>
-          <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl [text-wrap:balance]">
+          <h2 className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:mt-1.5 sm:text-2xl [text-wrap:balance]">
             {t.home.aboutHeading}
           </h2>
-          <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base sm:leading-7">
+          <div className="mt-3 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:space-y-3.5 sm:text-base sm:leading-7">
             {t.home.aboutParagraphs.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
@@ -141,53 +142,54 @@ export default function HomeView({
         </div>
       </section>
 
-      <section aria-labelledby="pilar-heading" className="space-y-6">
+      <section aria-labelledby="pilar-heading" className="space-y-4 sm:space-y-6">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 sm:text-sm">
             {t.home.featuresEyebrow}
           </p>
           <h2
             id="pilar-heading"
-            className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl [text-wrap:balance]"
+            className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:mt-2 sm:text-3xl [text-wrap:balance]"
           >
             {t.home.featuresHeading}
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Grid 2 kolom konsisten di seluruh ukuran layar (mobile, tablet, laptop, PC) */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-6">
           {learningPillars.map((pillar) => (
             <article
               key={pillar.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800 sm:p-6"
             >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-semibold text-blue-700 tabular-nums dark:text-blue-400">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-blue-700 tabular-nums dark:text-blue-400 sm:text-sm">
                     {pillar.step}
                   </span>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/70">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/70 sm:h-10 sm:w-10 sm:rounded-xl">
                     <PillarIcon icon={pillar.id} />
                   </div>
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
+                <h3 className="mt-3 text-sm font-bold leading-snug text-slate-900 dark:text-white sm:mt-5 sm:text-xl">
                   {pillar.title}
                 </h3>
 
-                <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:text-base">
                   {pillar.description}
                 </p>
               </div>
 
-              <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800 sm:mt-6 sm:pt-5">
                 <button
                   type="button"
                   onClick={() => handlePillarClick(pillar.id)}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold whitespace-nowrap text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-950/70 dark:text-blue-200 dark:hover:bg-blue-900/70"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-blue-50 px-2.5 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-950/70 dark:text-blue-200 dark:hover:bg-blue-900/70 sm:min-h-[48px] sm:gap-2 sm:px-4 sm:py-3 sm:text-sm"
                 >
-                  <span>{pillar.ctaLabel}</span>
+                  <span className="truncate">{pillar.ctaLabel}</span>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0"
+                    className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
                 </button>

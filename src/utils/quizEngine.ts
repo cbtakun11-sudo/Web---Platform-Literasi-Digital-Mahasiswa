@@ -1,13 +1,46 @@
 import type {
   LeaderboardEntry,
   QuizEvaluation,
+  QuizMode,
   QuizQuestion,
   QuizReviewItem,
   ScoreFeedback,
 } from '../types/literacy';
 
-// Jumlah soal yang diujikan dalam satu sesi kuis
-export const QUIZ_SESSION_LENGTH = 20;
+// Pilihan jumlah soal kuis yang tersedia (10, 15, atau 20 soal)
+export const QUIZ_MODE_OPTIONS: readonly QuizMode[] = [10, 15, 20] as const;
+
+// Jumlah soal bawaan per sesi kuis
+export const QUIZ_SESSION_LENGTH: QuizMode = 20;
+
+// Batas maksimum durasi detik untuk perhitungan skor peringkat tunggal
+const MAX_RANK_DURATION_SECONDS = 99_999;
+
+// Menghitung nilai peringkat tunggal: skor benar lebih tinggi selalu unggul,
+// dan jika skor seri, waktu pengerjaan lebih cepat menghasilkan nilai lebih tinggi
+export function computeRankScore(
+  score: number,
+  durationSeconds: number
+): number {
+  const safeScore = Math.max(0, Math.floor(score));
+  const safeDuration = Math.min(
+    MAX_RANK_DURATION_SECONDS,
+    Math.max(1, Math.floor(durationSeconds))
+  );
+  return safeScore * 100_000 - safeDuration;
+}
+
+// Mengecek apakah hasil kuis baru lebih baik dari rekor sebelumnya
+// (jawaban benar lebih banyak, ATAU jawaban benar sama tetapi waktu lebih cepat)
+export function isBetterScore(
+  next: { score: number; durationSeconds: number },
+  prev: { score: number; durationSeconds: number }
+): boolean {
+  if (next.score !== prev.score) {
+    return next.score > prev.score;
+  }
+  return next.durationSeconds < prev.durationSeconds;
+}
 
 // Mengacak urutan elemen array menggunakan algoritma Fisher-Yates tanpa mengubah array asli
 export function shuffleItems<T>(
@@ -40,7 +73,7 @@ export function randomizeQuestionOptions(
   };
 }
 
-// Acak urutan soal dari bank soal, hindari soal yang baru muncul, lalu ambil 20 soal pertama
+// Acak urutan soal dari bank soal, hindari soal yang baru muncul, lalu ambil sejumlah soal sesuai mode (10/15/20)
 export function selectRandomQuestions(
   pool: readonly QuizQuestion[],
   count: number = QUIZ_SESSION_LENGTH,
@@ -61,10 +94,10 @@ export function selectRandomQuestions(
   let selected: QuizQuestion[];
 
   if (unseen.length >= safeCount) {
-    // Jika soal baru mencukupi, acak lalu ambil sejumlah soal sesi (20 soal)
+    // Jika soal baru mencukupi, acak lalu ambil sejumlah soal sesuai mode
     selected = shuffleItems(unseen, rng).slice(0, safeCount);
   } else {
-    // Jika soal baru kurang dari 20, lengkapi kekurangannya dari soal terlama yang pernah muncul
+    // Jika soal baru kurang, lengkapi kekurangannya dari soal terlama yang pernah muncul
     const recentOrder = new Map<string, number>();
     recentQuestionIds.forEach((id, index) => {
       recentOrder.set(id, index);
@@ -75,7 +108,6 @@ export function selectRandomQuestions(
     );
 
     const needed = safeCount - unseen.length;
-    // Shuffle the oldest candidate slice slightly more broadly while still excluding the newest run when possible
     const candidateLimit = Math.min(
       sortedSeen.length,
       Math.max(needed, sortedSeen.length - safeCount)
@@ -102,9 +134,11 @@ export function selectRandomQuestions(
 export function buildUpdatedRecentIds(
   previousRecentIds: readonly string[],
   newSessionIds: readonly string[],
-  poolSize: number
+  poolSize: number,
+  sessionLength: number = QUIZ_SESSION_LENGTH
 ): string[] {
-  const maxHistory = Math.max(0, poolSize - QUIZ_SESSION_LENGTH);
+  const safeSessionLength = Math.max(1, sessionLength);
+  const maxHistory = Math.max(0, poolSize - safeSessionLength);
   if (maxHistory === 0) {
     return [];
   }
@@ -119,9 +153,7 @@ export function buildUpdatedRecentIds(
   return combined.slice(combined.length - maxHistory);
 }
 
-/**
- * Returns encouraging feedback tailored to the final quiz score in ID or EN.
- */
+// Mengembalikan umpan balik akhir kuis sesuai persentase skor benar (Bahasa Indonesia / Inggris)
 export function getScoreFeedback(
   correctCount: number,
   totalCount: number,
@@ -135,8 +167,7 @@ export function getScoreFeedback(
         }
       : {
           title: 'Kuis Belum Dimulai',
-          summary:
-            'Mulai kuis untuk menguji pemahaman literasi digitalmu.',
+          summary: 'Mulai kuis untuk menguji pemahaman literasi digitalmu.',
         };
   }
 
@@ -250,7 +281,7 @@ export function evaluateQuiz(
   };
 }
 
-// Mengurutkan papan skor: skor tertinggi di atas, jika seri utamakan waktu tercepat
+// Mengurutkan papan skor: skor benar tertinggi di atas, jika seri utamakan waktu tercepat
 export function sortLeaderboard(
   entries: readonly LeaderboardEntry[]
 ): LeaderboardEntry[] {

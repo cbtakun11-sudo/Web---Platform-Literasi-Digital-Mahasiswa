@@ -9,29 +9,36 @@
 
 ## Deskripsi Proyek
 
-**Platform Literasi Digital Mahasiswa** adalah aplikasi web edukasi statis berbasis **React, TypeScript, Vite, dan Tailwind CSS** yang dirancang sebagai ruang belajar mandiri bagi mahasiswa dan masyarakat umum untuk mengenali hoaks, memahami keamanan siber, menerapkan etika digital berlandaskan nilai Pancasila, serta menguji ketelitian melalui kuis interaktif berperingkat.
+**Platform Literasi Digital Mahasiswa** adalah aplikasi web edukasi berbasis **React, TypeScript, Vite, Tailwind CSS, dan Firebase (Firestore + Authentication)** yang dirancang sebagai ruang belajar mandiri bagi mahasiswa dan masyarakat umum untuk mengenali hoaks, memahami keamanan siber, menerapkan etika digital berlandaskan nilai Pancasila, serta menguji ketelitian melalui kuis interaktif berperingkat lintas perangkat.
 
-Seluruh konten bersifat statis dan terorganisir di dalam folder `src/data/` sehingga mudah diperbarui tanpa mengubah kode komponen, serta mendukung mode terang/gelap, dwi-bahasa (Indonesia & Inggris), dan dukungan Progressive Web App (PWA) untuk penggunaan responsif di HP, tablet, laptop, maupun PC.
+Seluruh konten edukasi terpisah rapi di dalam folder `src/data/` sehingga mudah diperbarui tanpa menyentuh kode komponen. Aplikasi mendukung **3 mode kuis (10, 15, dan 20 soal)** dengan **3 papan skor (leaderboard) Top 10 real-time** yang dihitung berdasarkan **jumlah jawaban benar tertinggi dan waktu pengerjaan tercepat**, dilengkapi **Login/Logout Admin** untuk reset papan skor, **fallback lokal otomatis** jika jaringan sedang lemah/offline, mode terang/gelap, dwi-bahasa (Indonesia & Inggris), serta dukungan Progressive Web App (PWA).
 
 ---
 
 ## Fitur Utama
 
-1. **Identitas Peserta Tersimpan di Perangkat (`localStorage`)**
-   - Pengguna memasukkan nama satu kali di halaman pembuka; nama tersimpan otomatis di perangkat dan terkunci untuk pencatatan papan skor.
-2. **Beranda Informatif & Navigasi Halus**
-   - Dilengkapi pengenalan platform, 4 kartu fitur utama yang simetris, serta animasi transisi halaman yang halus pada desktop maupun mobile.
+1. **Identitas Peserta Tanpa Login Ribet (`localStorage`)**
+   - Pengunjung cukup memasukkan nama satu kali di halaman pembuka (tanpa perlu membuat akun); nama tersimpan otomatis di perangkat dan digunakan untuk papan skor kuis.
+2. **Beranda Informatif & Responsif Lintas Perangkat**
+   - Tampilan hero dengan ilustrasi di sisi kanan yang konsisten di HP, tablet, laptop, maupun PC (mode terang & gelap), penjelasan lengkap tentang platform, serta 4 kartu fitur utama berformat 2 kolom yang stabil.
 3. **10 Artikel Anti-Hoaks & Keamanan Digital (`src/data/artikel.ts`)**
-   - Berisi 10 artikel edukatif bersumber rujukan resmi (Kemkomdigi, Siberkreasi, BSSN, MAFINDO/TurnBackHoax, UU PDP, UU Hak Cipta, dan lainnya) lengkap dengan tautan sumber aktif dan daftar langkah praktis.
+   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Berisi 10 artikel edukatif bersumber rujukan resmi (Kemkomdigi, Siberkreasi, BSSN, MAFINDO/TurnBackHoax, UU PDP, UU Hak Cipta, dan lainnya) lengkap dengan tautan sumber aktif.
 4. **10 Kamus Istilah Digital + Pencarian Instan (`src/data/istilah.ts`)**
-   - Mencakup istilah penting (*Phishing, Doxing, Echo Chamber, Clickbait, Deepfake, Cyberbullying, Jejak Digital, 2FA, Misinformasi vs Disinformasi, Social Engineering*) lengkap dengan kolom pencarian real-time, ragam modus, contoh kasus nyata, tips pencegahan, dan sumber resmi.
+   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Mencakup istilah penting (*Phishing, Doxing, Echo Chamber, Clickbait, Deepfake, Cyberbullying, Jejak Digital, 2FA, Misinformasi vs Disinformasi, Social Engineering*) lengkap dengan kolom pencarian real-time, ragam modus, contoh kasus nyata, tips pencegahan, dan sumber resmi.
 5. **Etika Digital & Pancasila (`src/data/etika.ts`)**
-   - Mengulas penerapan 5 Sila Pancasila di ruang digital secara interaktif disertai 3 Hak dan 3 Kewajiban warga negara digital.
-6. **Kuis Interaktif 20 Soal Acak & Papan Skor (`src/data/kuis.ts`)**
-   - Mengambil 20 soal acak dari bank **90 soal** (40 soal artikel, 30 soal kamus istilah, dan 20 soal Etika Digital & Pancasila).
-   - Mencegah soal berulang pada sesi berurutan, mengacak urutan opsi jawaban A/B/C/D, berpindah soal otomatis setelah memilih jawaban, dan menampilkan skor akhir, *best score*, papan skor (*leaderboard*) tanpa duplikasi nama/perangkat, serta pembahasan lengkap di akhir sesi.
-7. **Mode Gelap/Terang, Dwi-Bahasa (ID/EN), & Siap PWA**
-   - Pengaturan tema (dengan ilustrasi adaptif mode gelap) dan bahasa tersedia melalui menu pojok kanan atas, serta mendukung instalasi ke layar utama dan akses luring (*offline*).
+   - Mengulas penerapan 5 Sila Pancasila di ruang digital secara interaktif disertai Hak dan Kewajiban warga negara digital.
+6. **Kuis Interaktif 3 Mode (10, 15, 20 Soal) & 3 Papan Skor Real-Time (`src/data/kuis.ts`)**
+   - Bank **90 soal** (40 soal artikel, 30 soal kamus istilah, 20 soal Etika Digital & Pancasila) dengan 3 pilihan tantangan: **10 Soal**, **15 Soal**, dan **20 Soal**.
+   - **3 Leaderboard Top 10** ditampilkan langsung di bawah sebelum kuis dimulai dengan tata letak simetris di semua perangkat: **Leaderboard 20 Soal (kiri atas)**, **Leaderboard 15 Soal (kanan atas)**, dan **Leaderboard 10 Soal (bawah tengah)**.
+   - **Peringkat Akurasi + Kecepatan:** Diurutkan dari jumlah jawaban benar terbanyak, lalu waktu pengerjaan tercepat (`rankScore = score * 100000 - durationSeconds`) sehingga tidak terjadi seri ganda di peringkat #1.
+   - **3 Pengaman Database:**
+     1. **Pembatasan Query (`limit(10)`)**: Setiap papan skor hanya mengambil Top 10 skor teratas agar hemat kuota baca Firestore.
+     2. **Hak Akses Ketat (`firestore.rules`)**: Publik hanya boleh membaca (`read`) serta menambah/memperbarui skor jika lebih baik (`create`/`update`), sementara **hanya Admin terverifikasi** yang boleh menghapus/mereset (`delete`).
+     3. **Anti-Spam & Fallback Lokal**: Tombol kirim dikunci per sesi agar tidak terkirim ganda, dan bila koneksi internet lemot atau Firebase belum dikonfigurasi, kuis tetap berjalan normal menggunakan cache `localStorage`.
+7. **Sistem Login & Logout Admin (Google Authentication)**
+   - Tersedia di menu pengaturan pojok kanan atas. Hanya akun Google Admin yang terverifikasi (`VITE_ADMIN_EMAIL` atau koleksi `admins/{uid}`) yang dapat melihat dan menjalankan tombol **Reset** pada tiap papan skor, serta dapat **Logout Admin** kapan saja.
+8. **Mode Gelap/Terang, Dwi-Bahasa (ID/EN), & Siap PWA**
+   - Pengaturan tampilan dan bahasa tersedia melalui menu pojok kanan atas, lengkap dengan dukungan instalasi PWA ke layar utama.
 
 ---
 
@@ -46,13 +53,18 @@ cd platform-literasi-digital-obe
 # 2. Pasang seluruh dependensi
 npm install
 
-# 3. Jalankan server pengembangan (http://localhost:3000)
+# 3. (Opsional) Salin template konfigurasi Firebase untuk leaderboard cloud lokal
+cp .env.example .env.local
+# Lalu isi variabel VITE_FIREBASE_* dan VITE_ADMIN_EMAIL di .env.local
+# (Jika dilewati, aplikasi tetap berjalan lancar menggunakan fallback lokal)
+
+# 4. Jalankan server pengembangan (http://localhost:3000)
 npm run dev
 
-# 4. Bangun versi produksi statis (menghasilkan folder dist/)
+# 5. Bangun versi produksi statis (menghasilkan folder dist/)
 npm run build
 
-# 5. Pratinjau hasil build produksi secara lokal
+# 6. Pratinjau hasil build produksi secara lokal
 npm run preview
 ```
 
@@ -66,15 +78,38 @@ npm run lint
 npm test
 ```
 
-### Cara Deploy ke Vercel
+---
 
-1. Unggah proyek ini ke repositori GitHub.
-2. Buka [vercel.com](https://vercel.com), klik **Add New Project**, lalu impor repositori tersebut.
-3. Vercel akan mendeteksi pengaturan Vite secara otomatis:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Klik **Deploy**, lalu tempelkan URL hasil deployment pada bagian **Link Demo Website (Vercel)** di atas.
+## Cara Setup Firebase & Deploy ke Vercel
+
+Agar **3 Leaderboard Real-Time lintas perangkat** dan **Login/Logout Admin** aktif di website online:
+
+### 1. Siapkan Proyek Firebase (Gratis / Spark Plan)
+1. Buka [Firebase Console](https://console.firebase.google.com/) → klik **Create a project**.
+2. Aktifkan **Firestore Database**:
+   - Menu **Build → Firestore Database → Create database → Production mode** (pilih region terdekat, misal `asia-southeast2`).
+   - Buka tab **Rules**, salin seluruh isi file `firestore.rules` dari repository ini, sesuaikan email admin di fungsi `isAdmin()` bila perlu, lalu klik **Publish**.
+3. Aktifkan **Authentication (Google Sign-In)**:
+   - Menu **Build → Authentication → Get started → Sign-in method → Google → Enable → Save**.
+   - Setelah deploy ke Vercel, tambahkan domain Vercel Anda (misal `nama-proyek.vercel.app`) ke **Authentication → Settings → Authorized domains**.
+4. Ambil konfigurasi Web App:
+   - Klik ikon gerigi (**Project Settings**) → **Your apps** → pilih ikon **Web (`</>`)** → salin nilai `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, dan `appId`.
+
+### 2. Deploy ke Vercel & Pasang Environment Variables
+1. Push repository proyek ini ke GitHub.
+2. Buka [vercel.com](https://vercel.com) → **Add New Project** → impor repository GitHub Anda.
+3. Pengaturan build terdeteksi otomatis (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
+4. Buka bagian **Environment Variables** lalu masukkan variabel berikut (sesuai `.env.example`):
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+   - `VITE_ADMIN_EMAIL` *(email Google Admin yang berhak mereset papan skor)*
+5. Klik **Deploy**, lalu tempelkan URL hasil deployment pada bagian **Link Demo Website (Vercel)** di atas.
+
+> **Alternatif GitHub Pages:** Proyek Vite ini juga dapat di-deploy secara statis ke GitHub Pages menggunakan GitHub Actions (`npm run build` → publish folder `dist/`) dengan menyimpan variabel `VITE_FIREBASE_*` pada *Repository Secrets*.
 
 ---
 
@@ -86,28 +121,36 @@ platform-literasi-digital-obe/
 ├── package.json                # Identitas proyek, skrip, dan daftar dependensi
 ├── tsconfig.json               # Konfigurasi TypeScript
 ├── vite.config.ts              # Konfigurasi Vite, Tailwind CSS, dan plugin PWA
+├── firestore.rules             # Aturan keamanan Firestore (Publik Read/Insert, Admin-Only Delete)
+├── firebase-blueprint.json     # Dokumentasi skema koleksi Firestore (3 leaderboard & admins)
+├── .env.example                # Template Environment Variables Firebase untuk Vercel
 ├── README.md                   # Dokumentasi lengkap proyek
 ├── public/                     # Aset publik statis (ikon SVG, ikon PWA, manifest.json)
 └── src/
     ├── main.tsx                # Render root React ke DOM
-    ├── App.tsx                 # Pengatur rute, transisi halaman, dan kerangka utama
+    ├── App.tsx                 # Pengatur rute, transisi halaman, & provider konteks
     ├── index.css               # Gaya global & konfigurasi tema Tailwind CSS
     ├── assets/images/          # Ilustrasi vektor/gambar ringan untuk tiap materi
+    ├── lib/
+    │   └── firebase.ts         # Inisialisasi Firebase SDK dari VITE_FIREBASE_* (dengan fallback aman)
+    ├── services/
+    │   └── leaderboardService.ts # Query Top 10 real-time (limit 10), simpan skor anti-spam, & reset Admin
+    ├── context/
+    │   ├── AppPreferencesContext.tsx # State global profil pengguna, tema, dan bahasa
+    │   └── AdminAuthContext.tsx      # State global Login & Logout Admin Google Auth
     ├── components/             # Komponen antarmuka modular
-    │   ├── TopNav.tsx              # Navigasi atas desktop, bilah bawah mobile, & menu pengaturan
+    │   ├── TopNav.tsx              # Navigasi atas desktop, bilah bawah mobile, & menu (termasuk Login/Logout Admin)
     │   ├── NameOnboardingGate.tsx  # Halaman input nama satu kali per perangkat
-    │   ├── HomeView.tsx            # Halaman Beranda & 4 kartu fitur utama
-    │   ├── ArticlesView.tsx        # Daftar 10 artikel & tab Kamus Istilah + pencarian
+    │   ├── HomeView.tsx            # Halaman Beranda (ilustrasi kanan & 4 fitur 2x2 di semua device)
+    │   ├── ArticlesView.tsx        # Daftar 10 artikel & tab Kamus Istilah (grid 2 kolom mobile, 3 desktop)
     │   ├── ArticleDetailView.tsx   # Halaman baca detail artikel & sumber rujukan
     │   ├── GlossaryDetailView.tsx  # Halaman detail istilah kamus & contoh kasus
     │   ├── EthicsView.tsx          # Halaman Etika Digital & 5 Sila Pancasila + Hak/Kewajiban
-    │   ├── QuizView.tsx            # Halaman Kuis 20 soal, progres, & ulasan pembahasan
-    │   ├── QuizLeaderboard.tsx     # Komponen papan skor (leaderboard) perangkat
+    │   ├── QuizView.tsx            # Halaman Kuis 3 mode (10/15/20), 3 papan skor, & pembahasan
+    │   ├── QuizLeaderboard.tsx     # Komponen kartu papan skor Top 10 (reset khusus Admin)
     │   ├── IllustratedFrame.tsx    # Bingkai ilustrasi responsif & adaptif mode gelap
     │   ├── OfflineIndicator.tsx    # Notifikasi saat perangkat sedang offline
     │   └── PWAInstallButton.tsx    # Tombol instalasi aplikasi PWA
-    ├── context/
-    │   └── AppPreferencesContext.tsx # State global profil pengguna, tema, dan bahasa
     ├── data/                   # Seluruh konten statis (terpisah dari komponen UI)
     │   ├── artikel.ts              # 10 artikel anti-hoaks & keamanan digital
     │   ├── istilah.ts              # 10 istilah kamus literasi digital
@@ -115,19 +158,12 @@ platform-literasi-digital-obe/
     │   ├── kuis.ts                 # Bank 90 soal kuis (artikel, kamus, etika Pancasila)
     │   ├── terjemahan.ts           # Label antarmuka dwi-bahasa (ID & EN)
     │   └── i18n/                   # File terjemahan Bahasa Inggris & pecahan bank soal
-    │       ├── artikelEn.ts
-    │       ├── istilahEn.ts
-    │       ├── etikaEn.ts
-    │       ├── kuisEn.ts
-    │       ├── kuisTambahan.ts
-    │       ├── kuisTambahanEn.ts
-    │       └── kuisEtika.ts
     ├── hooks/                  # Custom hooks (status online & prompt instalasi PWA)
     ├── types/
     │   └── literacy.ts         # Definisi tipe data TypeScript aplikasi
     └── utils/                  # Logika murni terpisah beserta unit test (*.test.ts)
-        ├── quizEngine.ts           # Pengacakan soal, evaluasi jawaban, & pengurutan skor
-        ├── quizStorage.ts          # Penyimpanan skor tertinggi & leaderboard di localStorage
+        ├── quizEngine.ts           # Pengacakan soal, evaluasi, computeRankScore, & isBetterScore
+        ├── quizStorage.ts          # Penyimpanan cache lokal & fallback untuk 3 mode kuis
         ├── glossaryFilter.ts       # Mesin pencarian & pemeringkatan hasil kamus istilah
         ├── articleRouting.ts       # Pencarian artikel/istilah berdasarkan ID URL
         ├── pageTransition.ts       # Penentuan arah animasi perpindahan antar halaman
@@ -138,7 +174,7 @@ platform-literasi-digital-obe/
 
 ## Flowchart Alur Aplikasi & Alur Kuis
 
-### 1. Alur Navigasi Aplikasi
+### 1. Alur Navigasi & Hak Akses Aplikasi
 
 ```mermaid
 flowchart TD
@@ -150,33 +186,37 @@ flowchart TD
 
     E --> F[Menu Artikel & Kamus]
     E --> G[Menu Etika Digital & Pancasila]
-    E --> H[Menu Kuis Literasi Digital]
-    E --> I[Menu Pengaturan Pojok Kanan Atas<br/>Tema Gelap/Terang & Bahasa ID/EN]
+    E --> H[Menu Kuis & 3 Leaderboard]
+    E --> I[Menu Pengaturan Pojok Kanan Atas<br/>Tema, Bahasa, & Login/Logout Admin]
 
     F --> F1[Tab Artikel: 10 Artikel] --> F1a[Baca Detail Artikel + Link Sumber]
     F --> F2[Tab Kamus: 10 Istilah + Search Bar] --> F2a[Baca Detail Istilah + Contoh Kasus]
     G --> G1[Pilih Sila 1 s.d. 5 + Hak & Kewajiban]
+    I --> I1{Login Google Admin<br/>Terverifikasi?}
+    I1 -- Ya --> I2[Buka Tombol Reset Papan Skor + Tombol Logout Admin]
+    I1 -- Tidak --> I3[Akses Pengunjung Standar]
 ```
 
-### 2. Alur Mesin Kuis Interaktif
+### 2. Alur Mesin Kuis 3 Mode & Sinkronisasi Papan Skor
 
 ```mermaid
 flowchart TD
-    S[Halaman Awal Kuis] --> T[Klik Mulai Kuis 20 Soal]
-    T --> U[Muat Riwayat ID Soal Terakhir dari localStorage]
+    S[Halaman Awal Kuis + 3 Leaderboard<br/>20 Kiri · 15 Kanan · 10 Bawah Tengah] --> M[Pilih Mode: 10, 15, atau 20 Soal]
+    M --> T[Klik Mulai Kuis]
+    T --> U[Muat Riwayat ID Soal Terakhir]
     U --> V[Acak Bank 90 Soal dengan Fisher-Yates<br/>Prioritaskan Soal Belum Muncul]
-    V --> W[Ambil 20 Soal & Acak Opsi Pilihan Ganda]
-    W --> X[Tampilkan Soal ke-N + Timer Berjalan]
-    X --> Y[Peserta Memilih Satu Jawaban]
-    Y --> Z[Simpan Jawaban & Pindah Otomatis ke Soal Berikutnya]
-    Z --> Q{Sudah Soal ke-20?}
+    V --> W[Ambil N Soal & Acak Opsi Pilihan Ganda]
+    W --> X[Tampilkan Soal ke-i + Timer Detik Berjalan]
+    X --> Y[Peserta Memilih Jawaban -> Pindah Otomatis]
+    Y --> Q{Sudah Soal Terakhir?}
     Q -- Belum --> X
-    Q -- Sudah --> R[Evaluasi Seluruh Jawaban & Hitung Skor]
-    R --> L{Skor Lebih Tinggi<br/>dari Rekor Peserta?}
-    L -- Ya --> L1[Perbarui Leaderboard & Best Score]
-    L -- Tidak --> L2[Pertahankan Rekor Lama di Leaderboard]
-    L1 --> M[Tampilkan Skor Akhir, Best Score,<br/>Papan Skor, & Pembahasan Lengkap]
-    L2 --> M
+    Q -- Sudah --> R[Kunci Anti-Spam & Evaluasi Skor + Waktu]
+    R --> K[Hitung rankScore = skor × 100000 - detik]
+    K --> L{Skor Lebih Tinggi ATAU<br/>Skor Sama Lebih Cepat?}
+    L -- Ya --> L1[Simpan ke Firestore Top 10 + Cache Lokal]
+    L -- Tidak --> L2[Pertahankan Rekor Terbaik Sebelumnya]
+    L1 --> Z[Tampilkan Skor Akhir, Peringkat, & Pembahasan Lengkap]
+    L2 --> Z
 ```
 
 ---
@@ -186,13 +226,13 @@ flowchart TD
 | File | Fungsi Utama | Peran & Cara Kerja |
 | :--- | :--- | :--- |
 | `src/utils/quizEngine.ts` | `shuffleItems(items, rng)` | Mengacak urutan array menggunakan algoritma **Fisher-Yates** secara adil tanpa memodifikasi data asli. |
-| `src/utils/quizEngine.ts` | `selectRandomQuestions(pool, count, rng, recentIds)` | Memilih 20 soal acak dari bank 90 soal dengan memprioritaskan soal yang belum muncul pada sesi-sesi terakhir, lalu mengacak urutan pilihan ganda. |
-| `src/utils/quizEngine.ts` | `evaluateQuiz(questions, answers, language)` | Membandingkan setiap jawaban peserta dengan `correctOptionId`, menghitung total benar & persentase, serta menyusun daftar pembahasan lengkap. |
-| `src/utils/quizEngine.ts` | `sortLeaderboard(entries)` | Mengurutkan papan skor berdasarkan skor tertinggi; jika seri, waktu pengerjaan tercepat ditempatkan lebih tinggi. |
-| `src/utils/quizStorage.ts` | `recordLeaderboardEntry(input)` | Menyimpan hasil kuis ke `localStorage` tanpa duplikasi nama/perangkat. Nilai baru hanya menggantikan rekor lama jika skornya lebih tinggi. |
-| `src/utils/glossaryFilter.ts` | `filterGlossaryTerms(terms, query)` | Mencari istilah kamus secara *case-insensitive* di seluruh judul, kategori, definisi, variasi modus, contoh kasus, dan tips, lalu mengurutkan yang paling relevan di atas. |
-| `src/utils/pageTransition.ts` | `computePageTransition(prev, next)` | Menentukan jenis animasi transisi (`lateral`, `drill-in`, `drill-out`, `cross-detail`) berdasarkan perubahan rute agar perpindahan halaman selalu halus. |
-| `src/App.tsx` | `applyRouteChange` & `navigateTo` | Menyinkronkan perpindahan tab/halaman dengan URL browser (`history.pushState`) dan animasi transisi. |
+| `src/utils/quizEngine.ts` | `selectRandomQuestions(pool, count, rng, recentIds)` | Memilih 10, 15, atau 20 soal acak dari bank 90 soal dengan memprioritaskan soal yang belum muncul, lalu mengacak opsi pilihan ganda. |
+| `src/utils/quizEngine.ts` | `computeRankScore(score, duration)` & `isBetterScore(next, prev)` | Menghitung nilai peringkat tunggal dari akurasi dan kecepatan pengerjaan agar seri skor diselesaikan otomatis oleh waktu tercepat tanpa perlu *composite index* di Firestore. |
+| `src/utils/quizEngine.ts` | `evaluateQuiz(questions, answers, language)` | Membandingkan setiap jawaban peserta dengan kunci soal, menghitung total benar & persentase, serta menyusun ulasan pembahasan. |
+| `src/services/leaderboardService.ts` | `subscribeAllLeaderboards` & `submitQuizScore` | Mengambil Top 10 dari 3 koleksi Firestore (`leaderboard_20`, `leaderboard_15`, `leaderboard_10`) dengan `limit(10)`, menyimpan skor secara deterministik anti-spam, serta fallback otomatis ke `localStorage` jika offline. |
+| `src/services/leaderboardService.ts` | `resetModeLeaderboard(mode, isAdmin)` | Menghapus data satu papan skor secara batch di Firestore; dilindungi oleh verifikasi Admin di sisi klien dan aturan `allow delete: if isAdmin()` di `firestore.rules`. |
+| `src/context/AdminAuthContext.tsx` | `loginAdmin` & `logoutAdmin` | Mengelola autentikasi Google khusus Admin melalui Firebase Authentication lengkap dengan verifikasi email dan fitur logout. |
+| `src/utils/glossaryFilter.ts` | `filterGlossaryTerms(terms, query)` | Mencari istilah kamus secara *case-insensitive* di judul, kategori, definisi, variasi modus, contoh kasus, dan tips, lalu memeringkatkan hasil paling relevan di atas. |
 
 ---
 
@@ -201,10 +241,10 @@ flowchart TD
 | No | Mata Kuliah | Keterkaitan & Implementasi Nyata pada Proyek |
 | :-: | :--- | :--- |
 | 1 | **Pendidikan Literasi** | Penyajian 10 artikel literasi digital berbasis 4 pilar (Cakap, Aman, Budaya, Etis), teknik cek fakta lateral, pencegahan plagiarisme/sitasi, serta 10 kamus istilah digital bersumber rujukan kredibel. |
-| 2 | **Pendidikan Pancasila & PKn** | Halaman khusus **Etika Digital & Pancasila** yang menjabarkan pengamalan Sila 1 sampai Sila 5 di ruang digital, 3 Hak & 3 Kewajiban warga negara digital, serta 20 soal kuis khusus materi etika Pancasila. |
-| 3 | **Pengantar Informatika** | Penerapan konsep arsitektur web modern (SPA, PWA, *responsive design*, penyimpanan lokal browser), keamanan informasi (phishing, 2FA, perlindungan data UU PDP), serta kesadaran etika AI (*deepfake*). |
-| 4 | **Pengenalan Pemrograman** | Penerapan dasar pemrograman web menggunakan TypeScript & React: variabel bertipe, array of objects pada `src/data/`, komponen modular, *state management*, *event handling*, dan *conditional rendering*. |
-| 5 | **Algoritma & Dasar Pemrograman** | Implementasi algoritma pengacakan **Fisher-Yates** (`shuffleItems`), mekanisme anti-pengulangan soal (*sliding window history*), pencarian & pemeringkatan teks (`filterGlossaryTerms`), serta penyortiran papan skor multi-kriteria (`sortLeaderboard`). |
+| 2 | **Pendidikan Pancasila & PKn** | Halaman khusus **Etika Digital & Pancasila** yang menjabarkan pengamalan Sila 1 sampai Sila 5 di ruang digital, Hak & Kewajiban warga negara digital, serta 20 soal kuis khusus materi etika Pancasila. |
+| 3 | **Pengantar Informatika** | Penerapan konsep arsitektur web modern (SPA, PWA, *responsive design*, basis data NoSQL *cloud*, autentikasi OAuth Google, *security rules*), keamanan informasi (phishing, 2FA, UU PDP), serta kesadaran etika AI (*deepfake*). |
+| 4 | **Pengenalan Pemrograman** | Penerapan pemrograman web terstruktur menggunakan TypeScript & React: tipe data ketat, pemisahan data di `src/data/`, komponen modular, Context API, *async/await* layanan database, dan *conditional rendering*. |
+| 5 | **Algoritma & Dasar Pemrograman** | Implementasi algoritma pengacakan **Fisher-Yates** (`shuffleItems`), mekanisme anti-pengulangan soal (*sliding window history*), fungsi peringkat komposit (`computeRankScore`), pencarian & pemeringkatan teks (`filterGlossaryTerms`), serta penyortiran multi-kriteria (`sortLeaderboard`). |
 
 ---
 
@@ -213,44 +253,44 @@ flowchart TD
 1. **Apa latar belakang dibuatnya Platform Literasi Digital Mahasiswa ini?**  
    Banyak mahasiswa aktif di media sosial tetapi masih rentan terhadap hoaks pesan berantai, tautan phishing, pencurian akun, dan perundungan daring. Platform ini hadir sebagai media belajar ringkas, terverifikasi, dan interaktif yang mudah diakses dari HP maupun laptop.
 
-2. **Mengapa aplikasi ini dibuat sebagai web statis tanpa backend/database server?**  
-   Karena seluruh materi bersifat edukatif publik dan ringan, arsitektur statis membuat website sangat cepat, gratis di-deploy di Vercel, aman tanpa risiko kebocoran server, serta tetap bisa dibuka secara *offline* melalui PWA.
+2. **Bagaimana sistem leaderboard lintas perangkat bekerja padahal pengunjung tidak perlu login?**  
+   Pengunjung cukup mengetik nama sekali untuk disimpan bersama ID perangkat. Ketika kuis selesai, aplikasi mengirim skor ke Firebase Firestore dengan aturan keamanan (`firestore.rules`) yang mengizinkan publik hanya membaca Top 10 dan menulis skor yang valid, sedangkan hak menghapus/mereset hanya dimiliki Admin yang login dengan Google.
 
-3. **Dari mana sumber materi artikel dan kamus istilah di website ini?**  
+3. **Bagaimana cara menjaga database agar tidak boros kuota atau jebol saat pengunjung pameran ramai?**  
+   Kami menerapkan 3 pengaman: (1) setiap papan skor dibatasi query `limit(10)` (hanya Top 10 yang dibaca), (2) aturan keamanan `firestore.rules` memvalidasi tipe data, rentang skor, serta menolak manipulasi `rankScore`, dan (3) penguncian kirim per sesi mencegah spam klik ganda, disertai fallback lokal jika internet lambat.
+
+4. **Bagaimana cara mencegah lebih dari satu peserta menduduki peringkat #1 saat skornya seri?**  
+   Peringkat tidak hanya dihitung dari jumlah jawaban benar, tetapi juga waktu pengerjaan tercepat melalui nilai tunggal `rankScore = score * 100000 - durationSeconds`. Peserta dengan skor sama yang selesai lebih cepat otomatis berada di atas.
+
+5. **Mengapa kuis dibagi menjadi 3 mode (10, 15, dan 20 soal) beserta 3 papan skor terpisah?**  
+   Agar pengunjung pameran bisa memilih durasi sesuai waktu luangnya—10 soal untuk pemanasan cepat, 15 soal untuk tantangan menengah, dan 20 soal untuk tantangan penuh—tanpa mencampur standar penilaian antar mode.
+
+6. **Siapa yang bisa mereset papan skor dan bagaimana keamanannya?**  
+   Hanya Admin resmi yang login menggunakan akun Google terverifikasi melalui menu pengaturan pojok kanan atas. Di sisi server, `firestore.rules` juga menolak segala permintaan `delete` yang bukan berasal dari akun Admin, dan Admin dapat langsung **Logout** setelah selesai mereset.
+
+7. **Dari mana sumber materi artikel dan kamus istilah di website ini?**  
    Seluruh artikel dan istilah disusun dari rujukan resmi dan kredibel seperti Kemkomdigi/Siberkreasi, BSSN, MAFINDO (TurnBackHoax.id), UU PDP No. 27 Tahun 2022, UU Hak Cipta No. 28 Tahun 2014, serta panduan keamanan CISA, lengkap dengan tautan sumber yang bisa diklik langsung.
 
-4. **Bagaimana cara mengedit atau menambah artikel maupun soal kuis tanpa merusak tampilan?**  
+8. **Bagaimana cara mengedit atau menambah artikel maupun soal kuis tanpa merusak tampilan?**  
    Seluruh konten sudah dipisahkan dari komponen UI ke dalam folder `src/data/` (`artikel.ts`, `istilah.ts`, `etika.ts`, dan `kuis.ts`). Pengembang cukup menambah objek baru pada array data sesuai struktur TypeScript yang tersedia.
 
-5. **Bagaimana algoritma pengacakan soal kuis bekerja agar pengguna tidak bosan?**  
-   Kami menggunakan algoritma **Fisher-Yates Shuffle** pada bank **90 soal**, dipadukan dengan pencatatan riwayat ID soal terakhir di `localStorage`. Setiap sesi mengambil 20 soal baru dan memprioritaskan soal yang belum muncul sebelumnya, sekaligus mengacak urutan pilihan jawaban A/B/C/D.
+9. **Bagaimana algoritma pengacakan soal kuis bekerja agar pengguna tidak bosan?**  
+   Kami menggunakan algoritma **Fisher-Yates Shuffle** pada bank **90 soal**, dipadukan dengan pencatatan riwayat ID soal terakhir di `localStorage`. Setiap sesi memprioritaskan soal yang belum muncul sebelumnya sekaligus mengacak posisi pilihan jawaban A/B/C/D.
 
-6. **Mengapa umpan balik benar/salah baru ditampilkan di akhir kuis, bukan di tengah soal?**  
-   Agar peserta fokus menyelesaikan seluruh 20 soal secara cepat dan objektif layaknya ujian singkat, lalu dapat mengevaluasi seluruh jawaban beserta pembahasan lengkapnya sekaligus di halaman hasil.
+10. **Mengapa umpan balik benar/salah baru ditampilkan di akhir kuis, bukan di tengah soal?**  
+    Agar peserta fokus menyelesaikan seluruh soal secara cepat dan objektif layaknya ujian singkat (terutama karena waktu pengerjaan ikut memengaruhi peringkat), lalu dapat meninjau pembahasan lengkap setiap soal di halaman hasil.
 
-7. **Bagaimana cara kerja papan skor (*leaderboard*) mencegah satu orang memenuhi seluruh daftar?**  
-   Setiap peserta memasukkan nama sekali saat pertama membuka web dan dikaitkan dengan ID perangkat di `localStorage`. Jika peserta mengerjakan kuis ulang dan nilainya tidak lebih tinggi dari skor sebelumnya, papan skor tidak mencatat duplikat dan tetap mempertahankan rekor tertingginya.
+11. **Bagaimana logika pencarian di fitur Kamus Istilah bekerja?**  
+    Fungsi `filterGlossaryTerms` menormalkan kata kunci menjadi huruf kecil lalu mencocokkannya ke nama istilah, kategori, definisi, variasi modus, contoh kasus, dan tips pencegahan. Hasil yang cocok langsung pada nama istilah diprioritaskan di urutan paling atas.
 
-8. **Bagaimana logika pencarian di fitur Kamus Istilah bekerja?**  
-   Fungsi `filterGlossaryTerms` menormalkan kata kunci menjadi huruf kecil lalu mencocokkannya ke nama istilah, kategori, definisi, variasi modus, contoh kasus, dan tips pencegahan. Hasil yang cocok langsung pada nama istilah diprioritaskan di urutan paling atas.
+12. **Bagaimana kaitan fitur Etika Digital dengan mata kuliah Pendidikan Pancasila & PKn?**  
+    Website menerjemahkan kelima sila Pancasila ke dalam contoh tindakan mahasiswa di internet—seperti anti-doxing (Sila 2), menolak hoaks pemecah belah (Sila 3), dan menghargai hak cipta (Sila 5)—disertai hak serta kewajiban warga negara digital yang juga diujikan dalam kuis.
 
-9. **Bagaimana kaitan fitur Etika Digital dengan mata kuliah Pendidikan Pancasila & PKn?**  
-   Website menerjemahkan kelima sila Pancasila ke dalam contoh tindakan mahasiswa di internet—seperti anti-doxing (Sila 2), menolak hoaks pemecah belah (Sila 3), dan menghargai hak cipta (Sila 5)—disertai hak serta kewajiban warga negara digital yang juga diujikan dalam kuis.
+13. **Bagaimana website memastikan tampilan tetap rapi dan seragam di HP, tablet, laptop, hingga PC?**  
+    Kami merancang grid responsif yang menjaga ilustrasi Beranda tetap di sisi kanan, daftar Artikel dan Kamus tampil rapi dalam 2 kolom di layar HP/tablet (3 kolom di PC), serta 3 papan skor kuis tersusun presisi (20 kiri, 15 kanan, 10 bawah tengah) tanpa *horizontal scroll*.
 
-10. **Mengapa memilih React + TypeScript + Tailwind CSS dibanding HTML/CSS biasa?**  
-    React memudahkan pemecahan halaman menjadi komponen modular yang mudah dirawat, TypeScript mencegah kesalahan struktur data sejak tahap kompilasi, dan Tailwind CSS mempercepat desain responsif serta mode gelap/terang secara konsisten.
+14. **Bagaimana cara memastikan logika utama aplikasi bebas dari *bug*?**  
+    Seluruh logika inti dipisahkan ke modul murni di `src/utils/` dan diuji dengan **unit test otomatis** (`npm test`) yang memverifikasi pengacakan 90 soal, perhitungan skor & `rankScore`, pemisahan 3 mode leaderboard, pencarian kamus, dan transisi rute.
 
-11. **Bagaimana website memastikan tampilan tetap nyaman di berbagai ukuran layar (HP, tablet, laptop)?**  
-    Kami menerapkan tata letak *mobile-first* dengan grid responsif, navigasi bawah khusus layar kecil, ukuran tombol minimal 44px agar nyaman disentuh, serta pengujian lintas ukuran layar agar tidak terjadi *horizontal scroll*.
-
-12. **Bagaimana penerapan fitur Mode Gelap dan Dwi-Bahasa (ID/EN) di aplikasi ini?**  
-    Preferensi tema dan bahasa dikelola terpusat melalui React Context (`AppPreferencesContext`) dan disimpan di `localStorage`. Saat bahasa diganti, seluruh antarmuka, artikel, kamus, etika, hingga soal kuis yang sedang berjalan ikut berubah secara langsung tanpa memuat ulang halaman.
-
-13. **Bagaimana cara memastikan logika utama aplikasi bebas dari *bug*?**  
-    Seluruh logika inti dipisahkan ke modul murni di `src/utils/` dan diuji dengan **unit test otomatis** (`npm test`) yang memverifikasi pengacakan 90 soal, perhitungan skor, pencegahan duplikasi leaderboard, pencarian kamus, dan transisi rute.
-
-14. **Apakah aplikasi ini bisa diakses ketika koneksi internet sedang tidak stabil?**  
-    Ya. Proyek ini dilengkapi konfigurasi **PWA (Progressive Web App)** menggunakan `vite-plugin-pwa` sehingga aset utama dan konten statis tersimpan di cache browser dan tetap dapat dibuka saat luring, disertai indikator status offline.
-
-15. **Apa rencana pengembangan lanjutan jika proyek ini diteruskan ke skala kampus?**  
-    Ke depan, papan skor dapat dihubungkan ke basis data *cloud* untuk leaderboard lintas perangkat satu angkatan, ditambahkan akun login mahasiswa berbasis NIM, serta sertifikat digital otomatis bagi mahasiswa yang meraih skor minimal 80%.
+15. **Bagaimana jika saat pameran koneksi internet di lokasi sedang lemot atau putus?**  
+    Website dilengkapi dukungan **PWA** serta **fallback otomatis ke `localStorage`**. Seluruh artikel, kamus, etika, dan kuis tetap dapat dimainkan tanpa crash, dan skor tetap tersimpan lokal sampai koneksi kembali stabil.
