@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { StorageLike } from './quizStorage';
 import {
+  getOrCreateClientId,
   loadDeviceUser,
   loadLanguage,
   loadTheme,
+  logoutDeviceUser,
   normalizePlayerName,
   registerDeviceUser,
   saveLanguage,
@@ -18,10 +20,13 @@ function createMemoryStorage(): StorageLike {
     setItem: (key: string, value: string) => {
       store.set(key, value);
     },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
   };
 }
 
-test('registerDeviceUser locks the first valid name on this device and refuses overwrites', () => {
+test('registerDeviceUser & logoutDeviceUser keep a permanent clientId while allowing name changes', () => {
   const storage = createMemoryStorage();
   assert.equal(loadDeviceUser(storage), null);
 
@@ -29,20 +34,29 @@ test('registerDeviceUser locks the first valid name on this device and refuses o
   assert.equal(registerDeviceUser(' A ', storage), null);
   assert.equal(loadDeviceUser(storage), null);
 
-  // Registers first valid name
-  const first = registerDeviceUser('  Alya   Rahma  ', storage);
+  // Registers first valid name and creates permanent clientId
+  const first = registerDeviceUser('  Rahadanni   Oktaviano  ', storage);
   assert.ok(first !== null);
-  assert.equal(first.name, 'Alya Rahma');
-  assert.ok(first.deviceId.startsWith('dev-'));
+  assert.equal(first.name, 'Rahadanni Oktaviano');
+  assert.ok(first.clientId.startsWith('client-'));
+  assert.equal(first.deviceId, first.clientId);
 
-  // Subsequent reload returns exact same locked profile
+  // Reload returns exact same profile
   const loaded = loadDeviceUser(storage);
   assert.deepEqual(loaded, first);
 
-  // Trying to register a different name returns the original locked profile
-  const secondAttempt = registerDeviceUser('Nama Lain', storage);
-  assert.deepEqual(secondAttempt, first);
-  assert.equal(loadDeviceUser(storage)?.name, 'Alya Rahma');
+  // Logout clears active user session but preserves permanent clientId
+  const preservedClientId = logoutDeviceUser(storage);
+  assert.equal(preservedClientId, first.clientId);
+  assert.equal(loadDeviceUser(storage), null);
+  assert.equal(getOrCreateClientId(storage), first.clientId);
+
+  // Re-registering with a new name reuses the EXACT same clientId
+  const renamed = registerDeviceUser('Ikhwan', storage);
+  assert.ok(renamed !== null);
+  assert.equal(renamed.name, 'Ikhwan');
+  assert.equal(renamed.clientId, first.clientId);
+  assert.equal(loadDeviceUser(storage)?.name, 'Ikhwan');
 });
 
 test('theme and language preferences default safely and persist changes', () => {

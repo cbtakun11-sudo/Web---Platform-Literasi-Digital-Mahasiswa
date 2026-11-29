@@ -179,6 +179,17 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
   }, []);
 
+  // Hilangkan notifikasi gagal login admin secara otomatis setelah 4 detik
+  useEffect(() => {
+    if (!authError) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setAuthError(null);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [authError]);
+
   const value = useMemo<AdminAuthContextValue>(
     () => ({
       adminUser,

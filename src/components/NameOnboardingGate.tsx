@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Globe, Lock, Moon, Sun, User } from 'lucide-react';
+import { ArrowRight, Info, Moon, Sun, User } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useAppPreferences } from '../context/AppPreferencesContext';
 import { normalizePlayerName } from '../utils/userPreferences';
@@ -108,17 +108,7 @@ export default function NameOnboardingGate() {
           }
           className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 p-2 dark:border-blue-900/60 dark:bg-blue-950/60">
-            <img
-              src="/icon.svg"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="h-10 w-10 object-contain"
-            />
-          </div>
-
-          <h1 className="mt-5 font-[var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          <h1 className="font-[var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             {t.onboarding.heading}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -174,7 +164,7 @@ export default function NameOnboardingGate() {
           </form>
 
           <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
-            <Lock
+            <Info
               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-700 dark:text-blue-400"
               aria-hidden="true"
             />
@@ -183,9 +173,13 @@ export default function NameOnboardingGate() {
         </motion.section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-md items-center justify-center gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
-        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>{t.footer.subtitle}</span>
+      <footer className="mx-auto flex w-full max-w-md items-center justify-center text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>
+          <strong className="font-semibold text-slate-700 dark:text-slate-200">
+            {t.footer.brand}
+          </strong>{' '}
+          • {t.footer.subtitle}
+        </p>
       </footer>
     </div>
   );

@@ -5,13 +5,13 @@
       "description": "Skor terbaik peserta kuis literasi digital pada satu mode jumlah soal (10, 15, atau 20 soal).",
       "type": "object",
       "properties": {
-        "deviceId": {
+        "clientId": {
           "type": "string",
-          "description": "Identitas unik perangkat peserta (tersimpan otomatis di browser)."
+          "description": "UUID unik permanen perangkat peserta di localStorage (digunakan untuk sinkronisasi ganti nama tanpa menyentuh pengguna lain)."
         },
-        "playerName": {
+        "name": {
           "type": "string",
-          "description": "Nama peserta kuis (2–40 karakter)."
+          "description": "Nama pengguna (2–40 karakter), dapat diperbarui saat user mengganti nama."
         },
         "score": {
           "type": "integer",
@@ -25,34 +25,34 @@
           "type": "integer",
           "description": "Persentase jawaban benar (0–100)."
         },
-        "durationSeconds": {
+        "time": {
           "type": "integer",
           "description": "Lama pengerjaan kuis dalam detik (minimal 1 detik)."
         },
         "rankScore": {
           "type": "integer",
-          "description": "Nilai peringkat tunggal (score * 100000 - durationSeconds) untuk pengurutan skor tertinggi lalu waktu tercepat tanpa composite index."
+          "description": "Nilai peringkat tunggal (score * 100000 - time) untuk pengurutan skor tertinggi lalu waktu tercepat tanpa composite index."
         },
         "mode": {
           "type": "integer",
           "description": "Mode jumlah soal kuis (10, 15, atau 20)."
         },
-        "completedAt": {
+        "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Waktu penyelesaian kuis dalam format ISO-8601."
         }
       },
       "required": [
-        "deviceId",
-        "playerName",
+        "clientId",
+        "name",
         "score",
         "totalQuestions",
         "percentage",
-        "durationSeconds",
+        "time",
         "rankScore",
         "mode",
-        "completedAt"
+        "createdAt"
       ]
     },
     "AdminUser": {

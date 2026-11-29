@@ -1,7 +1,8 @@
-import type {
-  LeaderboardEntry,
-  LeaderboardRecordStatus,
-  QuizMode,
+import {
+  QUIZ_MODES,
+  type LeaderboardEntry,
+  type LeaderboardRecordStatus,
+  type QuizMode,
 } from '../types/literacy';
 import {
   computeRankScore,
@@ -55,6 +56,13 @@ function getDefaultStorage(): StorageLike | null {
 
 export function normalizeNameKey(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function getEntryClientId(
+  entry: Pick<LeaderboardEntry, 'clientId' | 'deviceId'>
+): string | undefined {
+  const id = entry.clientId?.trim() || entry.deviceId?.trim();
+  return id && id.length > 0 ? id : undefined;
 }
 
 // Menghapus papan skor dan skor tertinggi untuk mode kuis tertentu di penyimpanan lokal
@@ -202,7 +210,7 @@ export function saveLeaderboardCache(
   }
 }
 
-// Mencatat hasil kuis ke papan skor per mode tanpa duplikasi nama/perangkat:
+// Mencatat hasil kuis ke papan skor per mode tanpa duplikasi clientId:
 // data diperbarui jika skor lebih tinggi ATAU skor sama dengan waktu lebih cepat
 export function recordLeaderboardEntry(
   input: Omit<LeaderboardEntry, 'id' | 'completedAt' | 'rankScore' | 'mode'>,
@@ -218,17 +226,18 @@ export function recordLeaderboardEntry(
   const cleanName = input.playerName.trim().replace(/\s+/g, ' ').slice(0, 40);
   const safeName = cleanName || 'Peserta';
   const normalizedTargetName = normalizeNameKey(safeName);
+  const targetClientId = getEntryClientId(input);
   const safeScore = Math.max(0, Math.min(mode, Math.floor(input.score)));
   const safeDuration = Math.max(1, Math.floor(input.durationSeconds));
 
   const existing = loadLeaderboard(mode, storage);
   const existingIndex = existing.findIndex((item) => {
-    const sameDevice =
-      Boolean(input.deviceId) &&
-      Boolean(item.deviceId) &&
-      item.deviceId === input.deviceId;
-    const sameName = normalizeNameKey(item.playerName) === normalizedTargetName;
-    return sameDevice || sameName;
+    const itemClientId = getEntryClientId(item);
+    if (targetClientId) {
+      // Cocokkan ketat berdasarkan clientId agar pengguna lain yang bernama sama tidak tertimpa
+      return Boolean(itemClientId) && itemClientId === targetClientId;
+    }
+    return !itemClientId && normalizeNameKey(item.playerName) === normalizedTargetName;
   });
 
   const previousEntry = existingIndex >= 0 ? existing[existingIndex] : null;
@@ -243,6 +252,36 @@ export function recordLeaderboardEntry(
       }
     )
   ) {
+    // Jika nama user telah diperbarui pada clientId yang sama, tetap pastikan nama terbaru tercermin
+    if (previousEntry.playerName !== safeName) {
+      const renamedEntry: LeaderboardEntry = {
+        ...previousEntry,
+        clientId: targetClientId ?? previousEntry.clientId,
+        deviceId: targetClientId ?? previousEntry.deviceId,
+        playerName: safeName,
+      };
+      const updatedWithName = existing.map((item, idx) =>
+        idx === existingIndex ? renamedEntry : item
+      );
+      if (storage) {
+        try {
+          storage.setItem(
+            getLeaderboardStorageKey(mode),
+            JSON.stringify(updatedWithName)
+          );
+        } catch {
+          // Abaikan error kuota penyimpanan
+        }
+      }
+      return {
+        entries: updatedWithName,
+        entry: renamedEntry,
+        rank: existingIndex + 1,
+        status: 'not-improved',
+        previousEntry: renamedEntry,
+      };
+    }
+
     return {
       entries: existing,
       entry: previousEntry,
@@ -256,7 +295,8 @@ export function recordLeaderboardEntry(
     id:
       previousEntry?.id ??
       `lb-${mode}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    deviceId: input.deviceId,
+    clientId: targetClientId,
+    deviceId: targetClientId,
     playerName: safeName,
     score: safeScore,
     totalQuestions: mode,
@@ -294,6 +334,55 @@ export function recordLeaderboardEntry(
     status: previousEntry ? 'improved' : 'created',
     previousEntry,
   };
+}
+
+// Memperbarui nama peserta pada seluruh entri papan skor lokal milik clientId tertentu
+// lintas semua mode (10, 15, dan 20 soal) tanpa menyentuh skor peserta lain
+export function renameLeaderboardEntriesByClientId(
+  clientId: string,
+  newName: string,
+  storage: StorageLike | null = getDefaultStorage()
+): number {
+  const safeClientId = clientId.trim();
+  const cleanName = newName.trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (!storage || safeClientId.length < 2 || cleanName.length < 2) {
+    return 0;
+  }
+
+  let updatedCount = 0;
+
+  for (const mode of QUIZ_MODES) {
+    const entries = loadLeaderboard(mode, storage);
+    let changed = false;
+
+    const nextEntries = entries.map((entry) => {
+      const entryClientId = getEntryClientId(entry);
+      if (entryClientId === safeClientId && entry.playerName !== cleanName) {
+        changed = true;
+        updatedCount += 1;
+        return {
+          ...entry,
+          clientId: safeClientId,
+          deviceId: safeClientId,
+          playerName: cleanName,
+        };
+      }
+      return entry;
+    });
+
+    if (changed) {
+      try {
+        storage.setItem(
+          getLeaderboardStorageKey(mode),
+          JSON.stringify(nextEntries)
+        );
+      } catch {
+        // Abaikan error penyimpanan lokal
+      }
+    }
+  }
+
+  return updatedCount;
 }
 
 // Memuat riwayat ID soal yang baru muncul agar tidak berulang berturut-turut

@@ -11,6 +11,7 @@ export type QuizQuestionType = 'multiple-choice' | 'true-false';
 export type QuizSourceKind = 'artikel' | 'istilah' | 'etika';
 
 export interface DeviceUserProfile {
+  clientId: string;
   deviceId: string;
   name: string;
   registeredAt: string;
@@ -123,6 +124,7 @@ export type LeaderboardSyncMode = 'cloud' | 'local';
 
 export interface LeaderboardEntry {
   id: string;
+  clientId?: string;
   deviceId?: string;
   playerName: string;
   score: number;

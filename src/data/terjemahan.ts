@@ -17,7 +17,7 @@ export interface UiTranslations {
   menu: {
     panelAriaLabel: string;
     registeredUserLabel: string;
-    deviceLockedHint: string;
+    switchUserAria: string;
     appearanceLabel: string;
     lightMode: string;
     darkMode: string;
@@ -30,7 +30,6 @@ export interface UiTranslations {
     adminLogoutBtn: string;
     adminLoggingIn: string;
     adminActiveBadge: string;
-    adminHint: string;
     adminErrorNotConfigured: string;
     adminErrorNotAuthorized: string;
     adminErrorPopupClosed: string;
@@ -220,8 +219,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
     },
     menu: {
       panelAriaLabel: 'Menu profil dan pengaturan tampilan',
-      registeredUserLabel: 'Peserta Terdaftar',
-      deviceLockedHint: 'Tersimpan otomatis di perangkat ini',
+      registeredUserLabel: 'Nama User',
+      switchUserAria: 'Ganti nama / Keluar',
       appearanceLabel: 'Tampilan',
       lightMode: 'Mode Terang',
       darkMode: 'Mode Gelap',
@@ -234,7 +233,6 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       adminLogoutBtn: 'Logout Admin',
       adminLoggingIn: 'Memproses...',
       adminActiveBadge: 'Admin Aktif',
-      adminHint: 'Khusus panitia untuk mereset papan skor.',
       adminErrorNotConfigured:
         'Firebase belum dikonfigurasi. Tambahkan VITE_FIREBASE_* di Environment Variables Vercel.',
       adminErrorNotAuthorized:
@@ -245,14 +243,14 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
     onboarding: {
       heading: 'Selamat Datang di Platform Literasi Digital',
       description:
-        'Masukkan nama Anda satu kali untuk memulai. Nama ini tersimpan otomatis di perangkat ini dan akan digunakan untuk papan skor kuis.',
-      nameLabel: 'Nama Anda',
+        'Masukkan nama Anda untuk memulai. Nama ini tersimpan otomatis di perangkat ini dan akan digunakan pada papan skor kuis.',
+      nameLabel: 'Nama User',
       namePlaceholder: 'Masukkan nama anda',
       submitButton: 'Masuk ke Platform',
       errorEmpty: 'Silakan masukkan nama Anda terlebih dahulu.',
       errorTooShort: 'Nama minimal terdiri dari 2 karakter.',
       deviceNote:
-        'Nama yang sudah disimpan akan otomatis terhubung dengan perangkat ini saat Anda membuka web kembali.',
+        'Nama dapat diganti kapan saja melalui menu pojok kanan atas, dan skor leaderboard milikmu akan otomatis menyesuaikan dengan nama baru.',
       languageLabel: 'Bahasa',
     },
     home: {
@@ -357,9 +355,9 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       statParticipants: 'Peserta Top 10',
       readyCardEyebrow: 'Siap Menguji Pemahaman?',
       readyCardTitle: 'Atur Sesi Kuis',
-      activePlayerLabel: 'Nama Peserta',
+      activePlayerLabel: 'Nama User',
       lockedPlayerNote:
-        'Nama terkunci sesuai pendaftaran awal di perangkat ini. Papan skor diperbarui otomatis jika jawaban benarmu lebih banyak atau waktumu lebih cepat pada skor yang sama.',
+        'Papan skor diperbarui otomatis jika jawaban benarmu lebih banyak atau waktumu lebih cepat pada skor yang sama. Nama user dapat diganti lewat menu pojok kanan atas.',
       startButton: (mode) => `Mulai Kuis ${mode} Soal`,
       leaderboardsEyebrow: 'Papan Skor Real-Time · Top 10',
       leaderboardsHeading: 'Peringkat 3 Mode Kuis',
@@ -441,8 +439,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       gotItBtn: 'Mengerti',
     },
     footer: {
-      brand: 'Platform Literasi Digital Mahasiswa',
-      subtitle: 'Gelar Karya OBE · Prodi Informatika FTIK UPS Tegal 2026.',
+      brand: 'Platform Literasi Digital',
+      subtitle: 'Gelaran OBE • Prodi Informatika',
     },
   },
 
@@ -462,8 +460,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
     },
     menu: {
       panelAriaLabel: 'Profile and display settings menu',
-      registeredUserLabel: 'Registered Learner',
-      deviceLockedHint: 'Automatically saved on this device',
+      registeredUserLabel: 'User Name',
+      switchUserAria: 'Change name / Log out',
       appearanceLabel: 'Appearance',
       lightMode: 'Light Mode',
       darkMode: 'Dark Mode',
@@ -476,7 +474,6 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       adminLogoutBtn: 'Admin Logout',
       adminLoggingIn: 'Signing in...',
       adminActiveBadge: 'Admin Active',
-      adminHint: 'For organizers to reset quiz leaderboards.',
       adminErrorNotConfigured:
         'Firebase is not configured yet. Add VITE_FIREBASE_* keys in Vercel Environment Variables.',
       adminErrorNotAuthorized:
@@ -487,14 +484,14 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
     onboarding: {
       heading: 'Welcome to the Digital Literacy Platform',
       description:
-        'Enter your name once to get started. Your name is saved automatically on this device and will be used for the quiz leaderboard.',
-      nameLabel: 'Your Name',
+        'Enter your name to get started. Your name is saved automatically on this device and will be used on the quiz leaderboard.',
+      nameLabel: 'User Name',
       namePlaceholder: 'Enter your name',
       submitButton: 'Enter Platform',
       errorEmpty: 'Please enter your name first.',
       errorTooShort: 'Name must be at least 2 characters long.',
       deviceNote:
-        'Once saved, your name stays automatically linked to this device whenever you reopen the web app.',
+        'You can change your name anytime from the top-right menu, and your leaderboard entries will update automatically.',
       languageLabel: 'Language',
     },
     home: {
@@ -599,9 +596,9 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       statParticipants: 'Top 10 Players',
       readyCardEyebrow: 'Ready to Test Your Skills?',
       readyCardTitle: 'Configure Quiz Session',
-      activePlayerLabel: 'Participant Name',
+      activePlayerLabel: 'User Name',
       lockedPlayerNote:
-        'Your name is locked to this device from initial registration. Your leaderboard record updates automatically when you score higher or finish faster on the same score.',
+        'Your leaderboard record updates automatically when you score higher or finish faster on the same score. You can change your user name anytime from the top-right menu.',
       startButton: (mode) => `Start ${mode}-Question Quiz`,
       leaderboardsEyebrow: 'Real-Time Leaderboards · Top 10',
       leaderboardsHeading: 'Standings Across All 3 Quiz Modes',
@@ -683,8 +680,8 @@ export const UI_TRANSLATIONS: Record<Language, UiTranslations> = {
       gotItBtn: 'Got It',
     },
     footer: {
-      brand: 'Student Digital Literacy Platform',
-      subtitle: 'OBE Showcase · Informatics Program FTIK UPS Tegal 2026.',
+      brand: 'Digital Literacy Platform',
+      subtitle: 'OBE Showcase • Informatics Program',
     },
   },
 };

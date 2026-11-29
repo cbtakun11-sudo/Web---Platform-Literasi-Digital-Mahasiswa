@@ -134,9 +134,11 @@ export default function HomeView({
           <h2 className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:mt-1.5 sm:text-2xl [text-wrap:balance]">
             {t.home.aboutHeading}
           </h2>
-          <div className="mt-3 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:space-y-3.5 sm:text-base sm:leading-7">
+          <div className="mt-3 space-y-3.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:space-y-4 sm:text-base sm:leading-7">
             {t.home.aboutParagraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
+              <p key={idx} className="indent-6 sm:indent-8">
+                {paragraph}
+              </p>
             ))}
           </div>
         </div>

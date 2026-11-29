@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Info,
-  Lock,
   RotateCcw,
   ShieldCheck,
   Trophy,
@@ -63,8 +62,8 @@ export default function QuizView() {
   const { isAdmin } = useAdminAuth();
   const prefersReducedMotion = useReducedMotion();
 
-  const lockedPlayerName = user?.name ?? 'Peserta';
-  const lockedDeviceId = user?.deviceId;
+  const activePlayerName = user?.name ?? 'Peserta';
+  const activeClientId = user?.clientId ?? user?.deviceId;
 
   const [selectedMode, setSelectedMode] = useState<QuizMode>(QUIZ_SESSION_LENGTH);
   const [phase, setPhase] = useState<QuizPhase>('setup');
@@ -268,8 +267,9 @@ export default function QuizView() {
 
       try {
         const recorded = await submitQuizScore(activeMode, {
-          deviceId: lockedDeviceId,
-          playerName: lockedPlayerName,
+          clientId: activeClientId,
+          deviceId: activeClientId,
+          playerName: activePlayerName,
           score: finalEval.correctCount,
           durationSeconds: finalDuration,
         });
@@ -299,8 +299,8 @@ export default function QuizView() {
       boards,
       elapsedSeconds,
       language,
-      lockedDeviceId,
-      lockedPlayerName,
+      activeClientId,
+      activePlayerName,
       questions,
       selectedMode,
     ]
@@ -511,31 +511,23 @@ export default function QuizView() {
                 {t.quiz.readyCardTitle}
               </h2>
 
-              {/* Identitas Peserta Terkunci */}
+              {/* Identitas User Aktif */}
               <div className="mt-5 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 dark:border-blue-900/70 dark:bg-blue-950/40">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white dark:bg-blue-600">
-                      <User className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">
-                        {t.quiz.activePlayerLabel}
-                      </p>
-                      <p
-                        data-testid="locked-quiz-player-name"
-                        className="truncate text-base font-extrabold text-slate-900 dark:text-white sm:text-lg"
-                      >
-                        {lockedPlayerName}
-                      </p>
-                    </div>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white dark:bg-blue-600">
+                    <User className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-blue-700 dark:bg-slate-900/80 dark:text-blue-400"
-                  >
-                    <Lock className="h-4 w-4" />
-                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                      {t.quiz.activePlayerLabel}
+                    </p>
+                    <p
+                      data-testid="locked-quiz-player-name"
+                      className="truncate text-base font-extrabold text-slate-900 dark:text-white sm:text-lg"
+                    >
+                      {activePlayerName}
+                    </p>
+                  </div>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {t.quiz.lockedPlayerNote}
@@ -729,7 +721,7 @@ export default function QuizView() {
                   aria-hidden="true"
                 />
                 <span className="truncate font-semibold text-slate-900 dark:text-white">
-                  {lockedPlayerName}
+                  {activePlayerName}
                 </span>
                 <span
                   className="text-slate-300 dark:text-slate-700"
@@ -892,7 +884,7 @@ export default function QuizView() {
               >
                 <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
                   {t.quiz.resultEyebrow} · {t.quiz.modeOptionLabel(selectedMode)} ·{' '}
-                  {lockedPlayerName}
+                  {activePlayerName}
                 </p>
 
                 <h2 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">

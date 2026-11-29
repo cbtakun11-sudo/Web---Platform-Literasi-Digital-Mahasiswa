@@ -57,7 +57,7 @@ export default function ArticleDetailView({
             {article.title}
           </h1>
 
-          <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          <p className="indent-6 text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:indent-8 sm:text-lg">
             {article.summary}
           </p>
         </header>
@@ -75,7 +75,9 @@ export default function ArticleDetailView({
 
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-700 dark:text-slate-300 sm:mt-8 sm:text-lg sm:leading-8">
           {article.paragraphs.map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
+            <p key={idx} className="indent-6 sm:indent-8">
+              {paragraph}
+            </p>
           ))}
         </div>
 

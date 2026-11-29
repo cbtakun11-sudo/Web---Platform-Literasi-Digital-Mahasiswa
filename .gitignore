@@ -5,8 +5,10 @@ dev-dist/
 build/
 coverage/
 
-# Variabel lingkungan (template .env.example tetap disertakan)
+# Variabel lingkungan sensitif (hanya template .env.example yang di-commit)
 .env
+.env.local
+.env.*.local
 .env.*
 !.env.example
 
@@ -15,6 +17,8 @@ coverage/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+*.tmp
+*.temp
 
 # Berkas sistem operasi & editor
 .DS_Store
@@ -24,8 +28,8 @@ Thumbs.db
 .idea/
 *.suo
 *.swp
+*.swo
 
-# Folder pengujian, cache lokal, & deployment
+# Folder pengujian lokal & deployment cache
 .playwright-cli/
 .vercel/
-.aistudio/

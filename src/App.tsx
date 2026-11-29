@@ -498,43 +498,13 @@ function AppShell() {
               }
               className="border-t border-slate-200 bg-white pb-20 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-950 md:pb-0"
             >
-              <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-                <p>
+              <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400 sm:px-6 lg:px-8">
+                <p data-testid="footer-brand-text">
                   <strong className="font-semibold text-slate-700 dark:text-slate-200">
                     {t.footer.brand}
                   </strong>{' '}
-                  · {t.footer.subtitle}
+                  • {t.footer.subtitle}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('beranda')}
-                    className="min-h-[36px] font-medium text-slate-600 transition-colors hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
-                  >
-                    {t.nav.home}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('artikel')}
-                    className="min-h-[36px] font-medium text-slate-600 transition-colors hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
-                  >
-                    {t.nav.articles}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('etika')}
-                    className="min-h-[36px] font-medium text-slate-600 transition-colors hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
-                  >
-                    {t.nav.ethics}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleStartQuiz}
-                    className="min-h-[36px] font-medium text-slate-600 transition-colors hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
-                  >
-                    {t.nav.quiz}
-                  </button>
-                </div>
               </div>
             </motion.footer>
           </motion.div>

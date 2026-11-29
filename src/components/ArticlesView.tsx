@@ -256,7 +256,7 @@ export default function ArticlesView({
                           {article.title}
                         </h2>
 
-                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:text-sm lg:text-base">
+                        <p className="mt-2 line-clamp-3 indent-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:indent-6 sm:text-sm lg:text-base">
                           {article.summary}
                         </p>
                       </div>
@@ -388,7 +388,7 @@ export default function ArticlesView({
                             {item.term}
                           </h2>
 
-                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:text-sm lg:text-base">
+                          <p className="mt-2 line-clamp-3 indent-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-3 sm:line-clamp-none sm:indent-6 sm:text-sm lg:text-base">
                             {item.definition}
                           </p>
 

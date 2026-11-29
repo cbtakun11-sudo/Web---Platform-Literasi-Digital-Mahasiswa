@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { UI_TRANSLATIONS, type UiTranslations } from '../data/terjemahan';
+import { renameUserAcrossLeaderboards } from '../services/leaderboardService';
 import type {
   DeviceUserProfile,
   Language,
@@ -17,6 +18,7 @@ import {
   loadDeviceUser,
   loadLanguage,
   loadTheme,
+  logoutDeviceUser,
   registerDeviceUser,
   saveLanguage,
   saveTheme,
@@ -25,6 +27,7 @@ import {
 interface AppPreferencesContextValue {
   user: DeviceUserProfile | null;
   registerUser: (rawName: string) => DeviceUserProfile | null;
+  logoutUser: () => void;
   theme: ThemeMode;
   setTheme: (nextTheme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -75,12 +78,20 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     document.title = UI_TRANSLATIONS[language].appTitle;
   }, [language]);
 
+  // Menyimpan nama baru sekaligus menyinkronkan nama ke seluruh papan skor milik clientId ini
   const registerUser = useCallback((rawName: string) => {
     const registered = registerDeviceUser(rawName);
     if (registered) {
       setUser(registered);
+      void renameUserAcrossLeaderboards(registered.clientId, registered.name);
     }
     return registered;
+  }, []);
+
+  // Mengeluarkan nama aktif agar pengguna dapat memasukkan nama baru (clientId tetap dipertahankan)
+  const logoutUser = useCallback(() => {
+    logoutDeviceUser();
+    setUser(null);
   }, []);
 
   const setTheme = useCallback((nextTheme: ThemeMode) => {
@@ -105,6 +116,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       registerUser,
+      logoutUser,
       theme,
       setTheme,
       toggleTheme,
@@ -112,7 +124,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       t: UI_TRANSLATIONS[language],
     }),
-    [user, registerUser, theme, setTheme, toggleTheme, language, setLanguage]
+    [user, registerUser, logoutUser, theme, setTheme, toggleTheme, language, setLanguage]
   );
 
   return (

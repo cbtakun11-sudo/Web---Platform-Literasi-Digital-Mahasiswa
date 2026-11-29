@@ -8,6 +8,7 @@ import {
   loadRecentQuestionIds,
   MAX_LEADERBOARD_ENTRIES,
   recordLeaderboardEntry,
+  renameLeaderboardEntriesByClientId,
   resetLeaderboard,
   saveHighScore,
   saveLastPlayerName,
@@ -275,4 +276,75 @@ test('storage helpers tolerate null or throwing storage', () => {
   assert.deepEqual(loadLeaderboard(20, brokenStorage), []);
   assert.deepEqual(loadRecentQuestionIds(brokenStorage), []);
   assert.equal(loadLastPlayerName(brokenStorage), '');
+});
+
+test('renameLeaderboardEntriesByClientId updates name across modes 10/15/20 without touching other users', () => {
+  const storage = createMemoryStorage();
+
+  // User A (client-a) records scores on mode 10 and mode 20
+  recordLeaderboardEntry(
+    {
+      clientId: 'client-a',
+      playerName: 'Rahadanni',
+      score: 9,
+      totalQuestions: 10,
+      percentage: 90,
+      durationSeconds: 30,
+    },
+    10,
+    storage
+  );
+  recordLeaderboardEntry(
+    {
+      clientId: 'client-a',
+      playerName: 'Rahadanni',
+      score: 18,
+      totalQuestions: 20,
+      percentage: 90,
+      durationSeconds: 75,
+    },
+    20,
+    storage
+  );
+
+  // User B (client-b) happens to have the EXACT same name "Rahadanni" on mode 10
+  recordLeaderboardEntry(
+    {
+      clientId: 'client-b',
+      playerName: 'Rahadanni',
+      score: 10,
+      totalQuestions: 10,
+      percentage: 100,
+      durationSeconds: 40,
+    },
+    10,
+    storage
+  );
+
+  // Both entries exist cleanly on mode 10 (no collision because clientId differs)
+  assert.equal(loadLeaderboard(10, storage).length, 2);
+
+  // User A renames to "Ikhwan"
+  const updatedCount = renameLeaderboardEntriesByClientId(
+    'client-a',
+    'Ikhwan',
+    storage
+  );
+  assert.equal(updatedCount, 2);
+
+  const board10 = loadLeaderboard(10, storage);
+  assert.equal(board10.length, 2);
+  // Rank #1 is still User B ("Rahadanni", 10/10) untouched!
+  assert.equal(board10[0].clientId, 'client-b');
+  assert.equal(board10[0].playerName, 'Rahadanni');
+  // Rank #2 is User A now renamed to "Ikhwan" with exact same score & time!
+  assert.equal(board10[1].clientId, 'client-a');
+  assert.equal(board10[1].playerName, 'Ikhwan');
+  assert.equal(board10[1].score, 9);
+  assert.equal(board10[1].durationSeconds, 30);
+
+  const board20 = loadLeaderboard(20, storage);
+  assert.equal(board20.length, 1);
+  assert.equal(board20[0].playerName, 'Ikhwan');
+  assert.equal(board20[0].score, 18);
 });

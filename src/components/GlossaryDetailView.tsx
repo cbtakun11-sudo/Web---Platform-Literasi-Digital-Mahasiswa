@@ -53,7 +53,7 @@ export default function GlossaryDetailView({
             {term.term}
           </h1>
 
-          <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          <p className="indent-6 text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:indent-8 sm:text-lg">
             {term.definition}
           </p>
         </header>
@@ -69,7 +69,9 @@ export default function GlossaryDetailView({
             {t.glossaryDetail.overviewHeading}
           </h2>
           {term.overview.map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
+            <p key={idx} className="indent-6 sm:indent-8">
+              {paragraph}
+            </p>
           ))}
         </section>
 
@@ -96,7 +98,7 @@ export default function GlossaryDetailView({
                     </span>
                     {variant.name}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+                  <p className="mt-1.5 indent-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:indent-8 sm:text-base">
                     {variant.description}
                   </p>
                 </div>

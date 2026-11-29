@@ -17,28 +17,29 @@ Seluruh konten edukasi terpisah rapi di dalam folder `src/data/` sehingga mudah 
 
 ## Fitur Utama
 
-1. **Identitas Peserta Tanpa Login Ribet (`localStorage`)**
-   - Pengunjung cukup memasukkan nama satu kali di halaman pembuka (tanpa perlu membuat akun); nama tersimpan otomatis di perangkat dan digunakan untuk papan skor kuis.
-2. **Beranda Informatif & Responsif Lintas Perangkat**
-   - Tampilan hero dengan ilustrasi di sisi kanan yang konsisten di HP, tablet, laptop, maupun PC (mode terang & gelap), penjelasan lengkap tentang platform, serta 4 kartu fitur utama berformat 2 kolom yang stabil.
+1. **Identitas Nama User & Ganti Nama Tersinkronisasi (`clientId` di `localStorage`)**
+   - Pengunjung cukup memasukkan nama di halaman pembuka (tanpa perlu membuat akun); setiap perangkat otomatis memperoleh `clientId` permanen.
+   - Pengguna dapat keluar / mengganti nama kapan saja melalui tombol ikon kecil di samping **Nama User** pada menu pojok kanan atas, dan seluruh entri skor miliknya pada ketiga papan skor (mode 10, 15, dan 20 soal) otomatis diperbarui ke nama baru tanpa memengaruhi peserta lain yang kebetulan bernama sama.
+2. **Beranda Informatif, Paragraf Rapi, & Responsif Lintas Perangkat**
+   - Tampilan hero dengan ilustrasi menyatu di sisi kanan di HP, tablet, laptop, maupun PC (mode terang & gelap), paragraf penjelasan berindentasi rapi (*first-line indent*) di Beranda, Artikel, dan Kamus, serta 4 kartu fitur utama berformat 2 kolom yang stabil.
 3. **10 Artikel Anti-Hoaks & Keamanan Digital (`src/data/artikel.ts`)**
-   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Berisi 10 artikel edukatif bersumber rujukan resmi (Kemkomdigi, Siberkreasi, BSSN, MAFINDO/TurnBackHoax, UU PDP, UU Hak Cipta, dan lainnya) lengkap dengan tautan sumber aktif.
+   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Berisi 10 artikel edukatif berformat paragraf rapi bersumber rujukan resmi (Kemkomdigi, Siberkreasi, BSSN, MAFINDO/TurnBackHoax, UU PDP, UU Hak Cipta, dan lainnya) lengkap dengan tautan sumber aktif.
 4. **10 Kamus Istilah Digital + Pencarian Instan (`src/data/istilah.ts`)**
-   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Mencakup istilah penting (*Phishing, Doxing, Echo Chamber, Clickbait, Deepfake, Cyberbullying, Jejak Digital, 2FA, Misinformasi vs Disinformasi, Social Engineering*) lengkap dengan kolom pencarian real-time, ragam modus, contoh kasus nyata, tips pencegahan, dan sumber resmi.
+   - Tampil dalam grid 2 kolom di mobile/tablet dan 3 kolom di desktop. Mencakup istilah penting (*Phishing, Doxing, Echo Chamber, Clickbait, Deepfake, Cyberbullying, Jejak Digital, 2FA, Misinformasi vs Disinformasi, Social Engineering*) lengkap dengan kolom pencarian real-time, penjelasan berindentasi rapi, ragam modus, contoh kasus nyata, tips pencegahan, dan sumber resmi.
 5. **Etika Digital & Pancasila (`src/data/etika.ts`)**
    - Mengulas penerapan 5 Sila Pancasila di ruang digital secara interaktif disertai Hak dan Kewajiban warga negara digital.
 6. **Kuis Interaktif 3 Mode (10, 15, 20 Soal) & 3 Papan Skor Real-Time (`src/data/kuis.ts`)**
    - Bank **90 soal** (40 soal artikel, 30 soal kamus istilah, 20 soal Etika Digital & Pancasila) dengan 3 pilihan tantangan: **10 Soal**, **15 Soal**, dan **20 Soal**.
    - **3 Leaderboard Top 10** ditampilkan langsung di bawah sebelum kuis dimulai dengan tata letak simetris di semua perangkat: **Leaderboard 20 Soal (kiri atas)**, **Leaderboard 15 Soal (kanan atas)**, dan **Leaderboard 10 Soal (bawah tengah)**.
-   - **Peringkat Akurasi + Kecepatan:** Diurutkan dari jumlah jawaban benar terbanyak, lalu waktu pengerjaan tercepat (`rankScore = score * 100000 - durationSeconds`) sehingga tidak terjadi seri ganda di peringkat #1.
+   - **Peringkat Akurasi + Kecepatan:** Diurutkan dari jumlah jawaban benar terbanyak, lalu waktu pengerjaan tercepat (`rankScore = score * 100000 - time`) sehingga tidak terjadi seri ganda di peringkat #1.
    - **3 Pengaman Database:**
      1. **Pembatasan Query (`limit(10)`)**: Setiap papan skor hanya mengambil Top 10 skor teratas agar hemat kuota baca Firestore.
-     2. **Hak Akses Ketat (`firestore.rules`)**: Publik hanya boleh membaca (`read`) serta menambah/memperbarui skor jika lebih baik (`create`/`update`), sementara **hanya Admin terverifikasi** yang boleh menghapus/mereset (`delete`).
-     3. **Anti-Spam & Fallback Lokal**: Tombol kirim dikunci per sesi agar tidak terkirim ganda, dan bila koneksi internet lemot atau Firebase belum dikonfigurasi, kuis tetap berjalan normal menggunakan cache `localStorage`.
+     2. **Hak Akses Ketat (`firestore.rules`)**: Publik hanya boleh membaca (`read`), menambah skor valid (`create`), memperbarui skor lebih baik, atau mengubah **hanya** field `name` milik `clientId` yang sama (tanpa mengubah `score`, `time`, `mode`, maupun `createdAt`), sementara **hanya Admin terverifikasi** yang boleh menghapus/mereset (`delete`).
+     3. **Anti-Spam & Fallback Lokal**: Pengiriman skor dikunci per sesi agar tidak terkirim ganda, dan bila koneksi internet lemot atau Firebase belum dikonfigurasi, kuis tetap berjalan normal menggunakan cache `localStorage`.
 7. **Sistem Login & Logout Admin (Google Authentication)**
-   - Tersedia di menu pengaturan pojok kanan atas. Hanya akun Google Admin yang terverifikasi (`VITE_ADMIN_EMAIL` atau koleksi `admins/{uid}`) yang dapat melihat dan menjalankan tombol **Reset** pada tiap papan skor, serta dapat **Logout Admin** kapan saja.
-8. **Mode Gelap/Terang, Dwi-Bahasa (ID/EN), & Siap PWA**
-   - Pengaturan tampilan dan bahasa tersedia melalui menu pojok kanan atas, lengkap dengan dukungan instalasi PWA ke layar utama.
+   - Tersedia di menu pengaturan pojok kanan atas. Hanya akun Google Admin yang terverifikasi (`VITE_ADMIN_EMAIL` atau koleksi `admins/{uid}`) yang dapat melihat dan menjalankan tombol **Reset** pada tiap papan skor, serta dapat **Logout Admin** kapan saja. Notifikasi gagal login otomatis hilang dalam 4 detik agar tampilan tetap bersih.
+8. **Mode Gelap/Terang, Dwi-Bahasa (ID/EN), Footer Minimalis, & Siap PWA**
+   - Pengaturan tampilan dan bahasa tersedia melalui menu pojok kanan atas, dilengkapi footer terpusat yang bersih di semua halaman dan dukungan instalasi PWA ke layar utama.
 
 ---
 
@@ -229,9 +230,10 @@ flowchart TD
 | `src/utils/quizEngine.ts` | `selectRandomQuestions(pool, count, rng, recentIds)` | Memilih 10, 15, atau 20 soal acak dari bank 90 soal dengan memprioritaskan soal yang belum muncul, lalu mengacak opsi pilihan ganda. |
 | `src/utils/quizEngine.ts` | `computeRankScore(score, duration)` & `isBetterScore(next, prev)` | Menghitung nilai peringkat tunggal dari akurasi dan kecepatan pengerjaan agar seri skor diselesaikan otomatis oleh waktu tercepat tanpa perlu *composite index* di Firestore. |
 | `src/utils/quizEngine.ts` | `evaluateQuiz(questions, answers, language)` | Membandingkan setiap jawaban peserta dengan kunci soal, menghitung total benar & persentase, serta menyusun ulasan pembahasan. |
-| `src/services/leaderboardService.ts` | `subscribeAllLeaderboards` & `submitQuizScore` | Mengambil Top 10 dari 3 koleksi Firestore (`leaderboard_20`, `leaderboard_15`, `leaderboard_10`) dengan `limit(10)`, menyimpan skor secara deterministik anti-spam, serta fallback otomatis ke `localStorage` jika offline. |
+| `src/services/leaderboardService.ts` | `subscribeAllLeaderboards`, `submitQuizScore`, & `renameUserAcrossLeaderboards` | Mengambil Top 10 dari 3 koleksi Firestore (`leaderboard_20`, `leaderboard_15`, `leaderboard_10`) dengan `limit(10)`, menyimpan skor dengan `clientId`, menyinkronkan perubahan `name` lintas papan skor, serta fallback otomatis ke `localStorage` jika offline. |
 | `src/services/leaderboardService.ts` | `resetModeLeaderboard(mode, isAdmin)` | Menghapus data satu papan skor secara batch di Firestore; dilindungi oleh verifikasi Admin di sisi klien dan aturan `allow delete: if isAdmin()` di `firestore.rules`. |
-| `src/context/AdminAuthContext.tsx` | `loginAdmin` & `logoutAdmin` | Mengelola autentikasi Google khusus Admin melalui Firebase Authentication lengkap dengan verifikasi email dan fitur logout. |
+| `src/context/AdminAuthContext.tsx` | `loginAdmin` & `logoutAdmin` | Mengelola autentikasi Google khusus Admin melalui Firebase Authentication lengkap dengan verifikasi email, fitur logout, dan penghapusan otomatis notifikasi gagal login setelah 4 detik. |
+| `src/utils/userPreferences.ts` | `getOrCreateClientId`, `registerDeviceUser`, & `logoutDeviceUser` | Mengelola `clientId` unik permanen perangkat serta sesi **Nama User** sehingga ganti nama tidak memutus kepemilikan skor leaderboard. |
 | `src/utils/glossaryFilter.ts` | `filterGlossaryTerms(terms, query)` | Mencari istilah kamus secara *case-insensitive* di judul, kategori, definisi, variasi modus, contoh kasus, dan tips, lalu memeringkatkan hasil paling relevan di atas. |
 
 ---

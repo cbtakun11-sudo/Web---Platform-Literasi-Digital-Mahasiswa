@@ -8,6 +8,8 @@ import {
   orderBy,
   query,
   setDoc,
+  updateDoc,
+  where,
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -34,9 +36,13 @@ import {
   MAX_LEADERBOARD_ENTRIES,
   normalizeNameKey,
   recordLeaderboardEntry,
+  renameLeaderboardEntriesByClientId,
   resetLeaderboard,
   saveLeaderboardCache,
 } from '../utils/quizStorage';
+
+// Event lokal agar tampilan papan skor langsung diperbarui saat nama berubah dalam mode lokal
+export const LOCAL_LEADERBOARDS_UPDATED_EVENT = 'pldm:local-leaderboards-updated';
 
 // Peta nama koleksi Firestore untuk 3 papan skor terpisah (10, 15, dan 20 soal)
 const COLLECTION_BY_MODE: Record<QuizMode, string> = {
@@ -49,14 +55,14 @@ export function getLeaderboardCollectionName(mode: QuizMode): string {
   return COLLECTION_BY_MODE[mode];
 }
 
-// Membuat ID dokumen deterministik per perangkat agar 1 perangkat tidak membuat data ganda/spam
+// Membuat ID dokumen deterministik per clientId perangkat agar 1 perangkat tidak membuat data ganda/spam
 export function buildLeaderboardDocId(
-  deviceId: string | undefined,
+  clientId: string | undefined,
   playerName: string
 ): string {
   const raw =
-    deviceId && deviceId.trim().length >= 4
-      ? deviceId.trim().toLowerCase()
+    clientId && clientId.trim().length >= 4
+      ? clientId.trim().toLowerCase()
       : `name_${normalizeNameKey(playerName)}`;
   const sanitized = raw.replace(/[^a-z0-9_-]/g, '_').slice(0, 64);
   return sanitized.length >= 2 ? sanitized : 'peserta_default';
@@ -79,18 +85,32 @@ export function loadLocalLeaderboards(): LeaderboardsByMode {
   };
 }
 
+function notifyLocalLeaderboardsUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(LOCAL_LEADERBOARDS_UPDATED_EVENT));
+  }
+}
+
 function parseFirestoreDoc(
   id: string,
   data: Record<string, unknown>,
   mode: QuizMode
 ): LeaderboardEntry | null {
-  const playerName =
-    typeof data.playerName === 'string' ? data.playerName.trim() : '';
+  // Mendukung skema terbaru (name, time, clientId, createdAt) sekaligus kompatibel dengan data lama
+  const rawName =
+    typeof data.name === 'string'
+      ? data.name
+      : typeof data.playerName === 'string'
+        ? data.playerName
+        : '';
+  const playerName = rawName.trim();
   const score = typeof data.score === 'number' ? data.score : Number.NaN;
   const durationSeconds =
-    typeof data.durationSeconds === 'number'
-      ? data.durationSeconds
-      : Number.NaN;
+    typeof data.time === 'number'
+      ? data.time
+      : typeof data.durationSeconds === 'number'
+        ? data.durationSeconds
+        : Number.NaN;
 
   if (
     !playerName ||
@@ -111,17 +131,26 @@ function parseFirestoreDoc(
       ? Math.max(0, Math.min(100, Math.round(data.percentage)))
       : Math.round((safeScore / mode) * 100);
   const completedAt =
-    typeof data.completedAt === 'string'
-      ? data.completedAt
-      : new Date().toISOString();
+    typeof data.createdAt === 'string'
+      ? data.createdAt
+      : typeof data.completedAt === 'string'
+        ? data.completedAt
+        : new Date().toISOString();
   const rankScore =
     typeof data.rankScore === 'number' && Number.isFinite(data.rankScore)
       ? data.rankScore
       : computeRankScore(safeScore, safeDuration);
+  const clientId =
+    typeof data.clientId === 'string' && data.clientId.trim().length > 0
+      ? data.clientId.trim()
+      : typeof data.deviceId === 'string' && data.deviceId.trim().length > 0
+        ? data.deviceId.trim()
+        : undefined;
 
   return {
     id,
-    deviceId: typeof data.deviceId === 'string' ? data.deviceId : undefined,
+    clientId,
+    deviceId: clientId,
     playerName,
     score: safeScore,
     totalQuestions,
@@ -140,13 +169,40 @@ export function subscribeAllLeaderboards(
 ): () => void {
   const currentBoards: LeaderboardsByMode = loadLocalLeaderboards();
 
+  const handleLocalRefresh = () => {
+    const fresh = loadLocalLeaderboards();
+    currentBoards[10] = fresh[10];
+    currentBoards[15] = fresh[15];
+    currentBoards[20] = fresh[20];
+    onUpdate({
+      boards: {
+        10: [...currentBoards[10]],
+        15: [...currentBoards[15]],
+        20: [...currentBoards[20]],
+      },
+      syncMode: isFirebaseConfigured && firebaseDb ? 'cloud' : 'local',
+      loading: false,
+    });
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener(LOCAL_LEADERBOARDS_UPDATED_EVENT, handleLocalRefresh);
+  }
+
   if (!isFirebaseConfigured || !firebaseDb) {
     onUpdate({
       boards: { ...currentBoards },
       syncMode: 'local',
       loading: false,
     });
-    return () => {};
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener(
+          LOCAL_LEADERBOARDS_UPDATED_EVENT,
+          handleLocalRefresh
+        );
+      }
+    };
   }
 
   onUpdate({
@@ -222,6 +278,12 @@ export function subscribeAllLeaderboards(
   }
 
   return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener(
+        LOCAL_LEADERBOARDS_UPDATED_EVENT,
+        handleLocalRefresh
+      );
+    }
     for (const unsub of unsubscribes) {
       unsub();
     }
@@ -229,6 +291,7 @@ export function subscribeAllLeaderboards(
 }
 
 export interface SubmitQuizScoreInput {
+  clientId?: string;
   deviceId?: string;
   playerName: string;
   score: number;
@@ -251,7 +314,9 @@ export async function submitQuizScore(
   mode: QuizMode,
   input: SubmitQuizScoreInput
 ): Promise<SubmitQuizScoreResult> {
-  const cleanName = input.playerName.trim().replace(/\s+/g, ' ').slice(0, 40) || 'Peserta';
+  const cleanName =
+    input.playerName.trim().replace(/\s+/g, ' ').slice(0, 40) || 'Peserta';
+  const resolvedClientId = (input.clientId ?? input.deviceId)?.trim() || undefined;
   const safeScore = Math.max(0, Math.min(mode, Math.floor(input.score)));
   const safeDuration = Math.max(1, Math.min(7200, Math.floor(input.durationSeconds)));
   const percentage = Math.max(0, Math.min(100, Math.round((safeScore / mode) * 100)));
@@ -260,7 +325,8 @@ export async function submitQuizScore(
   // 1. Catat dulu ke penyimpanan lokal agar selalu responsif meski jaringan terputus
   const localRecorded = recordLeaderboardEntry(
     {
-      deviceId: input.deviceId,
+      clientId: resolvedClientId,
+      deviceId: resolvedClientId,
       playerName: cleanName,
       score: safeScore,
       totalQuestions: mode,
@@ -283,7 +349,7 @@ export async function submitQuizScore(
   }
 
   const colName = getLeaderboardCollectionName(mode);
-  const docId = buildLeaderboardDocId(input.deviceId, cleanName);
+  const docId = buildLeaderboardDocId(resolvedClientId, cleanName);
   const docRef = doc(firebaseDb, colName, docId);
 
   try {
@@ -298,7 +364,8 @@ export async function submitQuizScore(
       );
     }
 
-    // Jika sudah ada rekor cloud dan hasil baru tidak lebih baik (skor + waktu), tidak perlu menulis ulang
+    // Jika sudah ada rekor cloud dan hasil baru tidak lebih baik (skor + waktu),
+    // pertahankan skor lama (namun sinkronkan field name jika user baru mengganti nama)
     if (
       previousCloud &&
       !isBetterScore(
@@ -309,11 +376,18 @@ export async function submitQuizScore(
         }
       )
     ) {
+      if (previousCloud.playerName !== cleanName) {
+        try {
+          await updateDoc(docRef, { name: cleanName });
+        } catch {
+          // Abaikan bila gagal menyinkronkan nama saat jaringan lemah
+        }
+      }
       const currentTop = loadLeaderboard(mode);
       const existingRankIndex = currentTop.findIndex((item) => item.id === docId);
       return {
         entries: currentTop,
-        entry: previousCloud,
+        entry: { ...previousCloud, playerName: cleanName },
         rank: existingRankIndex >= 0 ? existingRankIndex + 1 : localRecorded.rank,
         status: 'not-improved',
         syncMode: 'cloud',
@@ -322,9 +396,26 @@ export async function submitQuizScore(
       };
     }
 
-    const completedAt = new Date().toISOString();
+    const createdAt = new Date().toISOString();
+    const persistedClientId = (resolvedClientId ?? docId).slice(0, 64);
     const payload = {
-      deviceId: (input.deviceId ?? docId).slice(0, 64),
+      clientId: persistedClientId,
+      name: cleanName,
+      score: safeScore,
+      totalQuestions: mode,
+      percentage,
+      time: safeDuration,
+      rankScore,
+      mode,
+      createdAt,
+    };
+
+    await setDoc(docRef, payload);
+
+    const cloudEntry: LeaderboardEntry = {
+      id: docId,
+      clientId: persistedClientId,
+      deviceId: persistedClientId,
       playerName: cleanName,
       score: safeScore,
       totalQuestions: mode,
@@ -332,14 +423,7 @@ export async function submitQuizScore(
       durationSeconds: safeDuration,
       rankScore,
       mode,
-      completedAt,
-    };
-
-    await setDoc(docRef, payload);
-
-    const cloudEntry: LeaderboardEntry = {
-      id: docId,
-      ...payload,
+      completedAt: createdAt,
     };
 
     const merged = sortLeaderboard([
@@ -347,7 +431,7 @@ export async function submitQuizScore(
         (item) =>
           item.id !== docId &&
           item.id !== localRecorded.entry.id &&
-          normalizeNameKey(item.playerName) !== normalizeNameKey(cleanName)
+          (item.clientId ?? item.deviceId) !== persistedClientId
       ),
       cloudEntry,
     ]).slice(0, MAX_LEADERBOARD_ENTRIES);
@@ -382,6 +466,74 @@ export async function submitQuizScore(
   }
 }
 
+// Memperbarui field `name` pada seluruh entri skor milik clientId tersebut
+// di semua papan skor (mode 10, 15, dan 20 soal), baik lokal maupun Firestore
+export async function renameUserAcrossLeaderboards(
+  clientId: string,
+  newName: string
+): Promise<void> {
+  const safeClientId = clientId.trim();
+  const cleanName = newName.trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (safeClientId.length < 2 || cleanName.length < 2) {
+    return;
+  }
+
+  // 1. Segera perbarui cache lokal di semua mode agar antarmuka langsung menyesuaikan
+  renameLeaderboardEntriesByClientId(safeClientId, cleanName);
+  notifyLocalLeaderboardsUpdated();
+
+  if (!isFirebaseConfigured || !firebaseDb) {
+    return;
+  }
+
+  // 2. Perbarui HANYA field `name` di Firestore pada semua dokumen milik clientId ini
+  const docId = buildLeaderboardDocId(safeClientId, cleanName);
+
+  await Promise.all(
+    QUIZ_MODES.map(async (mode) => {
+      const colName = getLeaderboardCollectionName(mode);
+      if (!firebaseDb) return;
+
+      try {
+        const updatedIds = new Set<string>();
+        const matchingQuery = query(
+          collection(firebaseDb, colName),
+          where('clientId', '==', safeClientId)
+        );
+        const snap = await getDocs(matchingQuery);
+
+        for (const docSnap of snap.docs) {
+          updatedIds.add(docSnap.id);
+          const currentName = docSnap.data()?.name;
+          if (currentName !== cleanName) {
+            await updateDoc(docSnap.ref, { name: cleanName });
+          }
+        }
+
+        // Cek juga dokumen langsung berdasarkan docId jika belum tertangkap oleh query
+        if (!updatedIds.has(docId)) {
+          const directRef = doc(firebaseDb, colName, docId);
+          const directSnap = await getDoc(directRef);
+          if (directSnap.exists()) {
+            const data = directSnap.data();
+            if (
+              (data?.clientId === safeClientId || data?.deviceId === safeClientId) &&
+              data?.name !== cleanName
+            ) {
+              await updateDoc(directRef, { name: cleanName });
+            }
+          }
+        }
+      } catch (error) {
+        console.warn(
+          'Failed to rename leaderboard entry in Firestore, local cache updated:',
+          formatFirestoreError(error, OperationType.UPDATE, colName)
+        );
+      }
+    })
+  );
+}
+
 // Mereset seluruh skor pada satu mode papan skor (hanya boleh dipanggil oleh Admin terverifikasi)
 export async function resetModeLeaderboard(
   mode: QuizMode,
@@ -396,6 +548,7 @@ export async function resetModeLeaderboard(
 
   // Bersihkan cache lokal terlebih dahulu
   resetLeaderboard(mode);
+  notifyLocalLeaderboardsUpdated();
 
   if (!isFirebaseConfigured || !firebaseDb) {
     return { success: true };

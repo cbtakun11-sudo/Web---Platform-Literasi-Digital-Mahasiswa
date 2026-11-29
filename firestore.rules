@@ -8,8 +8,11 @@ rules_version = '2';
 // Hak Akses:
 // 1. Publik (tanpa login):
 //    - Boleh Membaca (read) papan skor leaderboard_10, leaderboard_15, leaderboard_20
-//    - Boleh Menambah (create) skor baru atau Memperbarui (update) HANYA jika
-//      skor/waktu lebih baik (rankScore meningkat) dan seluruh field valid
+//    - Boleh Menambah (create) skor baru dengan struktur field yang valid
+//    - Boleh Memperbarui (update) HANYA dalam 2 kondisi ketat:
+//      a) Ganti Nama: HANYA mengubah field `name` (clientId, score, time, mode,
+//         totalQuestions, percentage, rankScore, createdAt dilarang berubah)
+//      b) Rekor Lebih Baik: clientId & mode tetap sama serta rankScore meningkat
 // 2. Admin (wajib login Google terverifikasi):
 //    - Satu-satunya yang boleh Menghapus / Mereset (delete) data papan skor
 // ============================================================================
@@ -24,7 +27,7 @@ service cloud.firestore {
         && docId.matches('^[a-zA-Z0-9_-]+$');
     }
 
-    // Ganti email di bawah sesuai akun Google Admin kamu, atau tambahkan dokumen
+    // Ganti email di bawah sesuai akun Google Admin Anda, atau tambahkan dokumen
     // admins/{uid} dengan field { role: "admin" } di Firestore Console.
     function isAdmin() {
       return request.auth != null
@@ -41,33 +44,33 @@ service cloud.firestore {
     function isValidLeaderboardEntry(expectedMode) {
       let data = request.resource.data;
       return data.keys().hasAll([
-          'deviceId',
-          'playerName',
+          'clientId',
+          'name',
           'score',
           'totalQuestions',
           'percentage',
-          'durationSeconds',
+          'time',
           'rankScore',
           'mode',
-          'completedAt'
+          'createdAt'
         ])
         && data.keys().hasOnly([
-          'deviceId',
-          'playerName',
+          'clientId',
+          'name',
           'score',
           'totalQuestions',
           'percentage',
-          'durationSeconds',
+          'time',
           'rankScore',
           'mode',
-          'completedAt'
+          'createdAt'
         ])
-        && data.deviceId is string
-        && data.deviceId.size() >= 2
-        && data.deviceId.size() <= 64
-        && data.playerName is string
-        && data.playerName.size() >= 2
-        && data.playerName.size() <= 40
+        && data.clientId is string
+        && data.clientId.size() >= 4
+        && data.clientId.size() <= 64
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 40
         && data.mode is int
         && data.mode == expectedMode
         && data.totalQuestions is int
@@ -78,18 +81,30 @@ service cloud.firestore {
         && data.percentage is int
         && data.percentage >= 0
         && data.percentage <= 100
-        && data.durationSeconds is int
-        && data.durationSeconds >= 1
-        && data.durationSeconds <= 7200
+        && data.time is int
+        && data.time >= 1
+        && data.time <= 7200
         && data.rankScore is int
-        && data.rankScore == (data.score * 100000 - data.durationSeconds)
-        && data.completedAt is string
-        && data.completedAt.size() >= 10
-        && data.completedAt.size() <= 40;
+        && data.rankScore == (data.score * 100000 - data.time)
+        && data.createdAt is string
+        && data.createdAt.size() >= 10
+        && data.createdAt.size() <= 40;
     }
 
-    function isStrictlyBetterUpdate() {
-      return request.resource.data.deviceId == resource.data.deviceId
+    // Pembaruan nama user: HANYA field `name` yang boleh berubah;
+    // clientId, score, time, mode, createdAt, dan field lain wajib tetap sama.
+    function isValidRenameUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.clientId == resource.data.clientId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40;
+    }
+
+    // Pembaruan skor: hanya diizinkan jika milik clientId & mode yang sama serta rankScore meningkat
+    function isStrictlyBetterScoreUpdate(expectedMode) {
+      return isValidLeaderboardEntry(expectedMode)
+        && request.resource.data.clientId == resource.data.clientId
         && request.resource.data.mode == resource.data.mode
         && request.resource.data.rankScore > resource.data.rankScore;
     }
@@ -97,21 +112,24 @@ service cloud.firestore {
     match /leaderboard_10/{entryId} {
       allow read: if true;
       allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(10);
-      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(10) && isStrictlyBetterUpdate();
+      allow update: if isValidDocId(entryId)
+        && (isValidRenameUpdate() || isStrictlyBetterScoreUpdate(10));
       allow delete: if isAdmin();
     }
 
     match /leaderboard_15/{entryId} {
       allow read: if true;
       allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(15);
-      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(15) && isStrictlyBetterUpdate();
+      allow update: if isValidDocId(entryId)
+        && (isValidRenameUpdate() || isStrictlyBetterScoreUpdate(15));
       allow delete: if isAdmin();
     }
 
     match /leaderboard_20/{entryId} {
       allow read: if true;
       allow create: if isValidDocId(entryId) && isValidLeaderboardEntry(20);
-      allow update: if isValidDocId(entryId) && isValidLeaderboardEntry(20) && isStrictlyBetterUpdate();
+      allow update: if isValidDocId(entryId)
+        && (isValidRenameUpdate() || isStrictlyBetterScoreUpdate(20));
       allow delete: if isAdmin();
     }
 

@@ -63,7 +63,7 @@ function MobileTabIcon({ id, active }: { id: PageId; active: boolean }) {
 }
 
 export default function TopNav({ activePage, onNavigate }: TopNavProps) {
-  const { user, theme, toggleTheme, language, setLanguage, t } =
+  const { user, logoutUser, theme, toggleTheme, language, setLanguage, t } =
     useAppPreferences();
   const {
     adminUser,
@@ -237,7 +237,7 @@ export default function TopNav({ activePage, onNavigate }: TopNavProps) {
                   style={{ transformOrigin: 'top right' }}
                   className="absolute top-[calc(100%+0.625rem)] right-0 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40"
                 >
-                  {/* 1. Registered User */}
+                  {/* 1. Nama User + Tombol Ikon Kecil Ganti Nama / Log Out */}
                   <div className="flex items-center gap-3 border-b border-slate-100 pb-3.5 dark:border-slate-800">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300">
                       <User className="h-5 w-5" aria-hidden="true" />
@@ -246,15 +246,27 @@ export default function TopNav({ activePage, onNavigate }: TopNavProps) {
                       <p className="text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
                         {t.menu.registeredUserLabel}
                       </p>
-                      <p
-                        data-testid="menu-user-name"
-                        className="truncate text-sm font-bold text-slate-900 dark:text-white"
-                      >
-                        {user?.name ?? '—'}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {t.menu.deviceLockedHint}
-                      </p>
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <p
+                          data-testid="menu-user-name"
+                          className="truncate text-sm font-bold text-slate-900 dark:text-white"
+                        >
+                          {user?.name ?? '—'}
+                        </p>
+                        <button
+                          type="button"
+                          data-testid="user-logout-btn"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            logoutUser();
+                          }}
+                          title={t.menu.switchUserAria}
+                          aria-label={t.menu.switchUserAria}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -410,46 +422,48 @@ export default function TopNav({ activePage, onNavigate }: TopNavProps) {
                         </button>
                       </div>
                     ) : (
-                      <div className="space-y-2">
-                        <button
-                          type="button"
-                          data-testid="admin-login-btn"
-                          disabled={authLoading}
-                          onClick={() => {
-                            clearAuthError();
-                            void loginAdmin();
-                          }}
-                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-600 dark:hover:bg-blue-950/50 dark:hover:text-blue-200"
-                        >
-                          <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {authLoading
-                              ? t.menu.adminLoggingIn
-                              : t.menu.adminLoginBtn}
-                          </span>
-                        </button>
-                        <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                          {t.menu.adminHint}
-                        </p>
-                      </div>
+                      <button
+                        type="button"
+                        data-testid="admin-login-btn"
+                        disabled={authLoading}
+                        onClick={() => {
+                          clearAuthError();
+                          void loginAdmin();
+                        }}
+                        className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-600 dark:hover:bg-blue-950/50 dark:hover:text-blue-200"
+                      >
+                        <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {authLoading
+                            ? t.menu.adminLoggingIn
+                            : t.menu.adminLoginBtn}
+                        </span>
+                      </button>
                     )}
 
-                    {authError && (
-                      <p
-                        role="alert"
-                        data-testid="admin-auth-error"
-                        className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-medium leading-relaxed text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-                      >
-                        {authError === 'not-configured' &&
-                          t.menu.adminErrorNotConfigured}
-                        {authError === 'not-authorized' &&
-                          t.menu.adminErrorNotAuthorized}
-                        {authError === 'popup-closed' &&
-                          t.menu.adminErrorPopupClosed}
-                        {authError === 'network-error' &&
-                          t.menu.adminErrorNetwork}
-                      </p>
-                    )}
+                    <AnimatePresence>
+                      {authError && (
+                        <motion.p
+                          key={authError}
+                          role="alert"
+                          data-testid="admin-auth-error"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.2 }}
+                          className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-medium leading-relaxed text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+                        >
+                          {authError === 'not-configured' &&
+                            t.menu.adminErrorNotConfigured}
+                          {authError === 'not-authorized' &&
+                            t.menu.adminErrorNotAuthorized}
+                          {authError === 'popup-closed' &&
+                            t.menu.adminErrorPopupClosed}
+                          {authError === 'network-error' &&
+                            t.menu.adminErrorNetwork}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </motion.div>
               )}
