@@ -47,7 +47,7 @@ export default function IllustratedFrame({
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={() => setHasError(true)}
-            className={`block h-full w-full dark:hidden ${imgClassName}`}
+            className={`block h-full w-full mix-blend-multiply dark:hidden ${imgClassName}`}
           />
           <img
             src={darkSrc}

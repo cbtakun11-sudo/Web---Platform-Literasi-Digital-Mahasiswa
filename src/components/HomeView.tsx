@@ -121,8 +121,8 @@ export default function HomeView({
               alt={heroImage.alt}
               aspectClass="aspect-square sm:aspect-[4/3] lg:h-full lg:aspect-auto"
               fallbackLabel={t.appTitle}
-              className="rounded-xl border border-slate-100 dark:border-transparent sm:rounded-2xl"
-              imgClassName="object-contain p-1 sm:p-3 lg:p-4"
+              className="border-0 bg-transparent dark:bg-transparent"
+              imgClassName="object-contain p-0 sm:p-2"
             />
           </div>
         </div>
